@@ -1,5 +1,5 @@
 // Network-First：有網路抓最新版，沒網路或太慢時讀快取
-const CACHE = "kyushu-2027-v1";
+const CACHE = "kyushu-2027-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg"];
 
 self.addEventListener("install", e => {
@@ -16,9 +16,11 @@ self.addEventListener("activate", e => {
 
 self.addEventListener("fetch", e => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  const photo = url.hostname === "ja.wikipedia.org" || url.hostname === "upload.wikimedia.org"; // 介紹照片也快取
+  if (req.method !== "GET" || (url.origin !== location.origin && !photo)) return;
 
-  const network = fetch(req.url, { cache: "no-cache" }).then(async res => {
+  const network = fetch(photo ? req : req.url, photo ? undefined : { cache: "no-cache" }).then(async res => {
     if (res.ok && !res.redirected) await (await caches.open(CACHE)).put(req, res.clone());
     return res;
   });
