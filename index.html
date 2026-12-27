@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2027 九州 8日遊</title>
+<meta name="theme-color" content="#F8F7F4">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.jpg">
+<link rel="icon" href="./icon.jpg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="九州8日遊">
+<style>
+:root{--bg-color:#F8F7F4;--card-color:#FFFFFF;--primary-color:#222222;--accent-color:#D97757;--text-color:#222222;--on-primary:#FFFFFF;--badge-color:#FFE9A8;--ticket-color:#DDEFD9;--sub:color-mix(in srgb,var(--text-color) 68%,var(--card-color));color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg-color);color:var(--text-color);font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+#app{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.card{background:var(--card-color);border:1.5px solid var(--text-color);box-shadow:3px 3px 0 var(--text-color);border-radius:14px 10px 14px 10px;padding:14px;margin-bottom:14px}
+h1{font-size:20px;line-height:1.35}h2{font-size:17px;margin:4px 0 10px}h3{font-size:16px}
+.sub{color:var(--sub);font-size:13px}
+header{display:flex;gap:10px;align-items:flex-start}header>div:first-child{flex:1}
+button,.btn{min-height:44px;min-width:44px;padding:6px 12px;background:var(--card-color);color:var(--text-color);border:1.5px solid var(--text-color);border-radius:10px;font:600 14px/1.3 inherit;font-family:inherit;box-shadow:2px 2px 0 var(--text-color);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+button:active,.btn:active{transform:translate(2px,2px);box-shadow:none}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--accent-color);outline-offset:2px}
+.on,nav button.on{background:var(--primary-color);color:var(--on-primary)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px 0;margin-bottom:8px}
+.scroll button{flex:0 0 auto;flex-direction:column;gap:0}
+.badge{display:inline-block;border:1.5px dashed var(--text-color);border-radius:99px;padding:2px 10px;font-size:13px;background:var(--badge-color);margin:4px 6px 0 0}
+.line{border-left:2px dashed var(--text-color);margin-left:8px;padding-left:16px}
+.line .card{position:relative}
+.line .card::before{content:"";position:absolute;left:-24px;top:20px;width:11px;height:11px;border-radius:50%;background:var(--accent-color);border:1.5px solid var(--text-color)}
+.time{font-weight:800;color:color-mix(in srgb,var(--accent-color) 55%,var(--text-color))}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card-color);border-top:1.5px solid var(--text-color);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{border:0;box-shadow:none;flex-direction:column;font-size:11px;padding:4px 0;gap:0}
+nav span{font-size:20px}
+.overlay{position:fixed;inset:0;z-index:20;background:var(--bg-color);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;overflow:auto}
+.overlay .big{font-size:clamp(30px,9vw,44px);font-weight:800;line-height:1.5;margin:16px 0;word-break:break-all}
+.shade{position:fixed;inset:0;z-index:15;background:#0006;display:flex;align-items:flex-end}
+.drawer{width:100%;max-width:480px;margin:auto auto 0;background:var(--bg-color);border:1.5px solid var(--text-color);border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+.green{background:var(--ticket-color)}.green .ja{font-size:24px;font-weight:800;line-height:1.7}
+label{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px dashed var(--sub)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--primary-color)}
+input:checked+span{text-decoration:line-through;color:var(--sub)}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--text-color);color:var(--card-color);padding:8px 16px;border-radius:99px;z-index:30;white-space:nowrap}
+[hidden]{display:none!important}
+h1{color:color-mix(in srgb,var(--primary-color) 80%,var(--text-color))}
+.shade.top{align-items:flex-start;justify-content:center}
+.panel{width:min(340px,92vw);max-height:85vh;overflow:auto;margin-top:calc(60px + env(safe-area-inset-top));display:grid;gap:10px}
+.panel h2{margin:0}.panel .theme{justify-content:flex-start;gap:10px}
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid #0004}
+.picker{justify-content:space-between}
+input[type=color]{width:56px;height:36px;border:0;background:none}
+.badge.warn{border:1.5px solid var(--accent-color);background:color-mix(in srgb,var(--accent-color) 22%,var(--card-color));font-weight:700;border-radius:8px}
+header.card{background:var(--tint,var(--card-color))}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}td,th{border:1px solid var(--text-color);padding:6px;text-align:left}
+#newtodo{flex:1;min-width:0;min-height:44px;font-size:16px;padding:0 10px;border:1.5px solid var(--text-color);border-radius:10px;background:var(--card-color);color:var(--text-color)}
+.overlay.top-start{justify-content:flex-start;padding-top:calc(16px + env(safe-area-inset-top))}
+.req{font-size:18px;font-weight:700;margin:14px 0;text-align:left;width:100%;max-width:480px}
+.seg{width:100%;max-width:480px;flex:none;font-size:22px;line-height:1.6}.seg div{font-size:30px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app"><header class="card" id="header"></header><main id="main"></main></div>
+<nav id="nav" aria-label="主要分頁"></nav>
+<div id="layer"></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+// =====================================================
+// 旅程資料：所有畫面內容都由這裡產生，修改這裡即可
+// ⚠️ 標示「範例」的內容是示意資料，請換成實際訂單
+// =====================================================
+const TRIP_DATA = {
+  // 基本資訊
+  info: {
+    title: "2027 九州福岡・別府・嬉野 8日遊",
+    subtitle: "2027.01.07 (四) - 01.14 (四)｜JR北九州5日券"
+  },
+  // 工具箱連結
+  tools: [
+    { label: "🌤 tenki.jp 天氣", url: "https://tenki.jp/" },
+    { label: "🧳 ecbo cloak 行李寄放", url: "https://cloak.ecbo.io/" },
+    { label: "🛂 Visit Japan Web", url: "https://www.vjw.digital.go.jp/" }
+  ],
+  // 分頁
+  tabs: [
+    { id: "days", icon: "📅", label: "每日行程" },
+    { id: "stay", icon: "✈️", label: "航班住宿" },
+    { id: "rail", icon: "🚄", label: "交通劃位" },
+    { id: "food", icon: "🍜", label: "美食清單" },
+    { id: "prep", icon: "✅", label: "行前＆天氣" }
+  ],
+  // 「給司機看」日文地點：[名稱, 地址]
+  places: {
+    airport:["福岡空港 国際線ターミナル","福岡県福岡市博多区青木739"],
+    blossom:["JR九州ホテル ブラッサム博多中央","福岡県福岡市博多区博多駅前2-2-11"],
+    hakata:["JR博多駅","福岡県福岡市博多区博多駅中央街1-1"],
+    umi:["海地獄","大分県別府市鉄輪559-1"],
+    bokai:["別府温泉 悠彩の宿 望海","大分県別府市北浜3-8-7"],
+    beppu:["JR別府駅","大分県別府市駅前町12-13"],
+    kiyo:["yah.homes 清川（民泊）","福岡県福岡市中央区清川3-3-11"],
+    tenjin:["西鉄福岡（天神）駅","福岡県福岡市中央区天神2丁目11-2"],
+    lib:["武雄市図書館","佐賀県武雄市武雄町大字武雄5304-1"],
+    shrine:["武雄神社","佐賀県武雄市武雄町大字武雄5335"],
+    romon:["武雄温泉楼門","佐賀県武雄市武雄町大字武雄7425"],
+    tosu:["鳥栖プレミアム・アウトレット","佐賀県鳥栖市弥生が丘8-1"]
+  },
+  // 每日行程：before（共同前段）＋ plans 所選方案 ＋ after（共同後段）
+  // 項目：t 時間、p 地點、n 備註、w 重要提醒、ja 對應 places（有填才顯示給司機看）、map 地圖搜尋字
+  days: [
+    { date:"1/7", week:"四", title:"抵達福岡・會合與換票", people:"👥 6人｜分兩班機抵達", plans:[{timeline:[
+      {t:"10:00",p:"上午班機抵達福岡",n:"華航 CI 110（06:50 桃園起飛）"},
+      {t:"抵達後",p:"前往飯店寄放行李",n:"計程車約15分；或接駁車＋地鐵／巴士。順問大件行李可否寄放1晚",ja:"blossom"},
+      {t:"上午",p:"博多站綠色窗口",n:"兌換 JR 北九州5日券，劃好 1/8～1/12 指定席",w:["帶護照"],map:"博多駅 みどりの窓口"},
+      {t:"中午",p:"午餐：喜水丸 或 麵屋兼虎",n:"麵包 DACOMECCA（07:00–19:00，售完即止）",map:"喜水丸 デイトスアネックス店"},
+      {t:"下午",p:"博多車站逛街",n:"AMU PLAZA、博多阪急、KITTE",map:"アミュプラザ博多"},
+      {t:"19:35",p:"下午班機抵達、晚上會合晚餐",n:"華航 CI 116（16:25 桃園起飛）"}]}] },
+    { date:"1/8", week:"五", title:"別府海地獄・望海溫泉", people:"👥 6人｜計程車分2台", plans:[{timeline:[
+      {t:"上午",p:"退房、寄放大件行李",n:"飯店或博多站置物櫃；車站買午餐。阿布10:00選課，11:00後出發",ja:"hakata"},
+      {t:"11:20",p:"博多 → 別府",n:"特急音速19號，13:27到。前班11:00→12:51",w:["JR Pass 第1天"],map:"博多駅"},
+      {t:"13:30",p:"海地獄",n:"車程約15分，溫泉蛋",w:["計程車分2台"],ja:"umi"},
+      {t:"14:45",p:"悠彩の宿 望海",n:"15:00入住；光芒溫浴棟、7樓露天風呂、快玲免費啤酒冰棒。晚餐18:00–19:30開始",w:["計程車分2台"],ja:"bokai"}]}] },
+    { date:"1/9", week:"六", title:"門司港懷舊漫步", people:"👥 6人｜計程車分2台",
+      before:[
+      {t:"07:00",p:"日出晨湯、早餐",n:"早餐 07:00–08:30 開始"},
+      {t:"10:00",p:"退房 → 別府站",n:"請櫃檯叫車，約3–4分",w:["計程車分2台"],ja:"beppu"},
+      {t:"10:53",p:"別府 → 小倉 → 門司港",n:"音速22號 12:12到小倉（下一班11:19）；轉普通車約13分",w:["JR Pass 第2天"],map:"門司港駅"}],
+      plans:[
+      {label:"A 門司港慢遊",timeline:[
+        {t:"午餐",p:"門司港燒咖哩",n:"伽哩本舖或 Bear Fruits",map:"門司港 焼きカレー"},
+        {t:"下午",p:"懷舊區散步",n:"三井俱樂部、舊大阪商船、藍翼吊橋、展望室、海峽廣場",map:"門司港レトロ"}]},
+      {label:"B 唐戶市場",timeline:[
+        {t:"抵達後",p:"關門聯絡船",n:"步行3分到碼頭，航程約5分，¥400",w:["晴天無強風才搭"],map:"門司港 関門汽船"},
+        {t:"午餐",p:"唐戶市場",n:"握壽司、河豚、海鮮丼；旁有海響館、春帆樓",map:"唐戸市場"},
+        {t:"下午",p:"搭船回門司港",n:"逛懷舊建築、吃燒咖哩",map:"門司港レトロ"}]}],
+      after:[
+      {t:"傍晚",p:"門司港 → 小倉 → 博多",n:"轉特急音速號，每20–30分一班",map:"小倉駅"},
+      {t:"抵博多",p:"領行李 → 清川民宿",n:"晚餐可考慮裏天神居酒屋",w:["計程車分2台"],ja:"kiyo"}] },
+    { date:"1/10", week:"日", title:"柳川遊船・太宰府", people:"👥 6人｜計程車分2台",
+      before:[{t:"08:25",p:"民宿 → 西鐵福岡（天神）站",n:"約8–10分，每台約¥900–1,100；起站上車確保座位",w:["計程車分2台"],ja:"tenjin"}],
+      plans:[
+      {label:"A 包船",timeline:[
+        {t:"進站前",p:"刷 IC 卡，不買套票",n:"交通¥1,990＋包船¥4,333＝每人¥6,323",w:["出發前官網預約パント船A（松月→御花）","包船¥26,000現場全額付"],map:"西鉄福岡天神駅"}]},
+      {label:"B 暖桌船",timeline:[
+        {t:"08:40",p:"天神站北口人工窗口買套票",n:"太宰府・柳川觀光套票¥3,730×6（車票、船票、梅枝餅券）",w:["不要網路預約船"],map:"西鉄福岡天神駅"}]}],
+      after:[
+      {t:"09:00",p:"天神 → 柳川",n:"特急，09:49到（每30分一班）",map:"西鉄柳川駅"},
+      {t:"09:55",p:"柳川遊船",n:"免費接駁車到松月乘船場，航程約60分至御花",map:"松月乗船場 柳川"},
+      {t:"11:45",p:"蒸籠鰻魚飯",n:"若松屋（有桌椅）或元祖本吉屋",map:"若松屋 柳川"},
+      {t:"13:30",p:"接駁巴士回柳川站",n:"約10分"},
+      {t:"14:04",p:"柳川 → 太宰府",n:"二日市轉14:43，14:49到"},
+      {t:"14:50",p:"太宰府天滿宮",n:"表參道、星巴克、梅枝餅",map:"太宰府天満宮"},
+      {t:"17:02",p:"返回福岡",n:"二日市轉17:13，17:27藥院／17:30天神；晚餐後回民宿",map:"西鉄太宰府駅"}] },
+    { date:"1/11", week:"一", title:"烤魚早餐・市場・接送機", people:"👥 白天6人 → 晚上7人｜計程車分2台", plans:[{timeline:[
+      {t:"07:30",p:"魚ト肴 いとおかし 春吉本店",n:"07:15步行出發（8–10分）。2樓掘式暖桌需脫鞋，限時50分",w:["預約ID PZC23Z","僅收日幣現金","準時07:30"],map:"福岡市中央区春吉3-25-27"},
+      {t:"白天",p:"柳橋連合市場",n:"海鮮、明太子；柳橋食堂08:30開、食堂光10:00開",map:"柳橋連合市場"},
+      {t:"10:00",p:"The Full Full 天神店",n:"明太法國¥500，每人限5條",map:"THE FULL FULL 天神"},
+      {t:"下午",p:"櫛田神社 → 川端通 → 博多運河城",map:"櫛田神社 博多"},
+      {t:"18:00",p:"接機：姊姊與姪女",n:"星宇 JX 840",w:["人數變動：加2人"],ja:"airport"},
+      {t:"20:35",p:"送機：妹妹返台",n:"華航 CI 117，22:20抵桃園",w:["人數變動：減1人，之後7人"],ja:"airport"}]}] },
+    { date:"1/12", week:"二", title:"嬉野溫泉・百年茶屋", people:"👥 7人｜計程車分2台", plans:[{timeline:[
+      {t:"10:00前",p:"退房 → 博多站寄行李",n:"只帶過夜包",w:["計程車分2台"],ja:"hakata"},
+      {t:"11:32",p:"博多 → 武雄溫泉 → 嬉野溫泉",n:"接力海鷗25號 12:30到；同月台轉12:33海鷗25號，12:38到",w:["JR Pass 第5天（最後一天）","12:54班次不停嬉野，有效後一班13:54"],map:"嬉野温泉駅"},
+      {t:"12:38",p:"大正屋接駁車寄行李",n:"約5分",map:"嬉野温泉 大正屋"},
+      {t:"午餐",p:"溫泉湯豆腐",n:"湯豆腐本舗 或 宗庵よこ長",map:"宗庵よこ長"},
+      {t:"下午",p:"百年茶屋與甜點",n:"中島美香園或うれし庵；橋爪菓子舗、Spica",map:"嬉野温泉 中島美香園"},
+      {t:"晚上",p:"大正屋松會席",n:"椎葉山莊露天風呂、美肌湯",map:"嬉野温泉 大正屋"}]}] },
+    { date:"1/13", week:"三", title:"武雄溫泉／鳥栖 Outlet", people:"👥 7人｜計程車分2台", plans:[
+      {label:"A 武雄溫泉",timeline:[
+        {t:"09:45前",p:"退房、接駁車到嬉野溫泉站",w:["JR Pass 已到期，需另購票"],map:"嬉野温泉駅"},
+        {t:"10:31",p:"嬉野溫泉 → 武雄溫泉",n:"海鷗18號 10:36到；備選10:08或11:09",w:["票價兩處記載不同：¥1,210／¥660，現場確認"],map:"武雄温泉駅"},
+        {t:"10:40",p:"寄放行李",n:"北口観光案内所（09–17時，¥800）或置物櫃",map:"武雄温泉駅 観光案内所"},
+        {t:"10:45",p:"武雄市圖書館・蔦屋書店",n:"約4分，每台約¥800–1,000",w:["計程車分2台"],ja:"lib"},
+        {t:"接續",p:"武雄神社・大楠",n:"圖書館步行約5分",ja:"shrine"},
+        {t:"接續",p:"武雄溫泉樓門",n:"約4分；可足湯",w:["計程車分2台"],ja:"romon"},
+        {t:"12:30",p:"午餐：カイロ堂佐賀牛便當",n:"或樓門周邊餐廳",w:["カイロ堂僅收現金"],map:"カイロ堂 武雄温泉駅"},
+        {t:"14:16",p:"武雄溫泉 → 博多",n:"接力海鷗直達，15:14到。指定席約¥3,660",w:["需另購票"],map:"博多駅"},
+        {t:"15:20",p:"Blossom 博多中央入住",n:"博多口步行2分",ja:"blossom"},
+        {t:"15:45",p:"博多逛街晚餐",n:"車站商圈、博多運河城",map:"キャナルシティ博多"}]},
+      {label:"B 鳥栖 Outlet",timeline:[
+        {t:"10:00前",p:"退房、接駁車到嬉野溫泉站",w:["JR Pass 已到期，需另購票"],map:"嬉野温泉駅"},
+        {t:"10:31",p:"嬉野 → 武雄溫泉 → 鳥栖",n:"10:39接力海鷗18號，約11:18到鳥栖",map:"鳥栖駅"},
+        {t:"11:30",p:"鳥栖 Premium Outlets",n:"計程車約10–12分，每台¥1,800–2,200；或西鐵巴士20號¥280。服務中心寄包、憑護照領優惠券",w:["計程車分2台"],ja:"tosu"},
+        {t:"16:00",p:"鳥栖 → 博多",n:"特急約21分，或快速35–40分",map:"鳥栖駅"},
+        {t:"傍晚",p:"領行李、Blossom 入住",n:"博多站步行2分",ja:"blossom"}]}] },
+    { date:"1/14", week:"四", title:"滿載而歸", people:"👥 返台人數請確認（班機表列爸媽）", plans:[{timeline:[
+      {t:"08:30",p:"飯店 → 福岡機場國際線",n:"車程約15分",w:["超過4人需分2台計程車"],ja:"airport"},
+      {t:"11:00",p:"華航 CI 111 返台",n:"12:35抵桃園",w:["爸媽回程班機"]}]}] }
+  ],
+  // ===== 航班住宿分頁 =====
+  flights: [ // [日期, 對象, 航班, 時間]
+    ["1/7","上午班去程","中華航空 CI 110","06:50 桃園 ➔ 10:00 福岡"],
+    ["1/7","下午班去程","中華航空 CI 116","16:25 桃園 ➔ 19:35 福岡"],
+    ["1/11","姐班機（抵達）","星宇航空 JX 840","14:45 桃園 ➔ 18:00 福岡"],
+    ["1/11","毛回程","中華航空 CI 117","20:35 福岡 ➔ 22:20 桃園"],
+    ["1/14","爸媽回程","中華航空 CI 111","11:00 福岡 ➔ 12:35 桃園"]
+  ],
+  hotels: [
+    {date:"1/7、1/13", name:"JR九州飯店 Blossom 博多中央（花博中心酒店）", ja:"〒812-0011 福岡県福岡市博多区博多駅前2-2-11", en:"2-2-11 Hakata Ekimae, Hakata-ku, Fukuoka 812-0011", tel:"+81-92-477-8739"},
+    {date:"1/8", name:"別府溫泉 悠彩の宿 望海", ja:"〒874-0920 大分県別府市北浜3-8-7", en:"3-8-7 Kitahama, Beppu, Oita 874-0920", tel:"+81-977-22-1241"},
+    {date:"1/9～1/11（3晚）", name:"福岡清川包棟民宿 yah.homes Kiyokawa", ja:"〒810-0011 福岡県福岡市中央区清川3-3-11", en:"3-3-11 Kiyokawa, Chuo-ku, Fukuoka 810-0011", tel:""},
+    {date:"1/12", name:"嬉野溫泉 大正屋", ja:"〒843-0301 佐賀県嬉野市嬉野町下宿乙2276-1", en:"Otsu-2276-1 Shimojuku, Ureshinomachi, Ureshino, Saga 843-0301", tel:"+81-954-42-1170"}
+  ],
+  // ===== 交通劃位分頁 =====
+  trains: [ // [日期, 區間, 時間, 列車, 備用班次, 是否適用 JR Pass, 提醒]
+    ["1/8","博多 ➔ 別府","11:20 ➔ 13:27","特急 音速19號","前 11:00➔12:51（17號）／後 12:00➔13:57（21號）",true],
+    ["1/9","別府 ➔ 小倉 ➔ 門司港","10:53 ➔ 12:12 到小倉","音速22號，轉普通車","前 10:20➔11:38（20號）／後 11:19➔12:37（24號）／11:52➔13:12（26號）",true],
+    ["1/9","門司港 ➔ 小倉 ➔ 博多","傍晚","普通車＋特急音速號","小倉往博多每20–30分，如 17:05、17:40、18:05、18:40",true],
+    ["1/12","博多 ➔ 武雄溫泉 ➔ 嬉野溫泉","11:32➔12:30／12:33➔12:38","リレーかもめ25號＋かもめ25號","有效後一班 13:54 發",true,"12:54 班次不停嬉野溫泉"],
+    ["1/13","嬉野溫泉 ➔ 武雄溫泉（A）","10:31 ➔ 10:36","かもめ18號","前 09:33➔09:38（14號）／後 11:09➔11:15（22號）",false,"自由座約¥1,210（行程另記¥660，請確認）"],
+    ["1/13","武雄溫泉 ➔ 博多（A）","14:16 ➔ 15:14","リレーかもめ34號","前 13:15➔14:14（30號）／後 15:16➔16:14（38號）",false,"指定席約¥3,660／自由座約¥3,130"],
+    ["1/13","嬉野 ➔ 武雄 ➔ 鳥栖（B）","10:31➔10:36／10:39➔11:18","かもめ18號＋リレーかもめ18號","後一班嬉野 11:09（22號）；直達博多 11:41 到",false],
+    ["1/13","鳥栖 ➔ 博多（B）","隨到隨搭","特急約21分／快速約35分","班次密集",false]
+  ],
+  form: {
+    ja:["みどりの窓口 係員様","JR北部九州版レールパス（5日間）を利用し、以下の指定席の予約をお願いいたします。","（座席は可能な限り近くの席でお願いいたします。）","利用期間：2027年1月8日～1月12日（5日間）","人数：大人 6 名"],
+    rows:[ // [乘車日, 區間, 時刻, 列車]
+      ["1月8日（金）","博多 ➔ 別府","11:20 ➔ 13:27","特急 ソニック19号"],
+      ["1月9日（土）","別府 ➔ 小倉","10:53 ➔ 12:12","特急 ソニック22号"],
+      ["1月9日（土）","小倉 ➔ 博多","（※）午後・夕方便","特急 ソニック"],
+      ["1月12日（火）","博多 ➔ 武雄温泉","11:32 ➔ 12:30","特急 リレーかもめ25号"],
+      ["1月12日（火）","武雄温泉 ➔ 嬉野温泉","12:33 ➔ 12:38","西九州新幹線 かもめ25号"]],
+    seat:"普通車指定席 6名",
+    warn:"申込書寫 6 名，但 1/12 行程是 7 人：請確認第 7 位的車票或 Pass 與座位"
+  },
+  // ===== 美食清單分頁（hours 空白＝Word 未列） =====
+  areas:["全部","博多","天神/春吉/裏天神","門司港/柳川","嬉野/武雄"],
+  foods: [ // [地區, 店名, 必點/特色, 營業時間, 付款限制, 地圖搜尋]
+    [1,"喜水丸 デイトスアネックス店","明太子吃到飽海鮮定食"],
+    [1,"麵屋兼虎","濃郁豚骨魚介沾麵"],
+    [1,"DACOMECCA（ダコメッカ）","麵包，售完即止","07:00–19:00"],
+    [1,"jpnsoba x tempura（中洲）","北海道生蠔、炸物、海膽鮭魚卵飯、蕎麥麵"],
+    [2,"炭劇場むさし坐（武藏座）","爐端燒、串燒；建議預約"],
+    [2,"Sumi Theater 168（伊呂波）","大肥沙丁魚、大蝦、牛排、豚平燒（渡邊通5-2-10）"],
+    [2,"裏天神MARIO","和牛生炸牛排、生義大利麵、蒜香蝦"],
+    [2,"和牛と串燒き 裏天神のれん","和牛、串燒"],
+    [2,"爐端燒 三光橋","爐端燒"],
+    [2,"魚ト肴 いとおかし 春吉本店","銀鱈御手洗燒¥2,000、刺身定食¥3,500、胡麻鯖¥2,300","1/11 07:30 預約（ID PZC23Z）","早餐僅收日幣現金"],
+    [2,"柳橋食堂","海鮮丼 ¥1,500–2,900","08:30 開門"],
+    [2,"食堂光（Shokudo Mitsu）","特上海鮮丼 ¥2,000–3,000","10:00 開門"],
+    [2,"The Full Full 天神店","明太法國¥500、黑松露鹽麵包捲","10:00 開門"],
+    [3,"伽哩本舖","門司港燒咖哩"],
+    [3,"Bear Fruits","門司港燒咖哩"],
+    [3,"唐戶市場（下關）","握壽司、河豚、海鮮丼","週六營業（方案B）"],
+    [3,"若松屋","蒸籠鰻魚飯，有桌椅席"],
+    [3,"元祖本吉屋 沖端店","蒸籠鰻魚飯"],
+    [4,"湯豆腐本舗","大正屋直營溫泉湯豆腐"],
+    [4,"宗庵よこ長","溫泉湯豆腐"],
+    [4,"中島美香園","百年茶鋪品茗"],
+    [4,"うれし庵","抹茶甜點"],
+    [4,"カイロ堂","A5佐賀牛燒肉便當、壽喜燒便當","","僅收現金"]
+  ],
+  // ===== 行前＆天氣分頁（id 用來記憶勾選，請勿重複） =====
+  todos:[["train","火車票"],["boat","柳川包船"],["shuttle","大正屋接送時間"],["insurance","保險"],["esim","eSIM 卡"],["vjw","Visit Japan"],["seat","爸媽毛布機位劃位"],["transfer","機場接送（爸媽的還沒約）"]],
+  weather:{title:"一月九州天氣", lines:["1、2月平均 6.9～7.8℃","洋蔥式穿搭：發熱衣＋羽絨外套","1月約9天看得到雪，多為飄雪，少積雪","屋台與看夜景最冷，帶手套和圍巾"], url:"https://tenki.jp/"}
+};
+
+// ---------- 主題 ----------
+// 順序：背景、卡片、主色、輔色、文字邊框
+const THEMES = {
+  washi:  { name:"🖤 經典和紙極簡", c:["#F8F7F4","#FFFFFF","#222222","#D97757","#222222"] },
+  sakura: { name:"🌸 櫻花新年",     c:["#FDF8F8","#FFFFFF","#B83B5E","#D4A359","#2D2327"] },
+  sonic:  { name:"🚄 音速藍紅磚",   c:["#F4F4F2","#FFFFFF","#2B4C7E","#C85A48","#1F2421"] },
+  clay:   { name:"♨️ 暖陽陶土",     c:["#F6F2EB","#FFFDF9","#C66B4E","#D9C5B2","#332C28"] },
+  cobalt: { name:"💎 海地獄鈷藍",   c:["#F7F8FA","#FFFFFF","#2E6F95","#E5A93C","#1E262C"] }
+};
+const THEME_KEY = "kyushu-theme";
+let theme = { id:"washi", custom:["#F8F7F4","#222222","#D97757"] }; // 自訂：背景、主按鈕、重點標籤
+try {
+  const t = JSON.parse(localStorage.getItem(THEME_KEY));
+  if (t && (THEMES[t.id] || t.id === "custom") && Array.isArray(t.custom) && t.custom.every(x=>/^#[0-9a-f]{6}$/i.test(x))) theme = t;
+} catch {}
+
+// 相對亮度，用來挑選看得清楚的文字色
+const lum = hex => [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+  .map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4)
+  .reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+
+function applyTheme(){
+  let c;
+  if (theme.id === "custom") {
+    const [bg,primary,accent] = theme.custom;
+    const dark = lum(bg) < .18; // 深色背景自動改用淺色文字與深色卡片
+    c = [bg, dark?"#222222":"#FFFFFF", primary, accent, dark?"#F5F5F5":"#111111"];
+  } else c = THEMES[theme.id].c;
+  const root = document.documentElement.style;
+  ["--bg-color","--card-color","--primary-color","--accent-color","--text-color"].forEach((k,i)=>root.setProperty(k,c[i]));
+  root.setProperty("--on-primary", lum(c[2]) > .179 ? "#000000" : "#FFFFFF");
+  const classic = theme.id === "washi"; // 經典款保留原本的黃標籤與綠色劃位卡
+  root.setProperty("--badge-color", classic ? "#FFE9A8" : "color-mix(in srgb,var(--accent-color) 25%,var(--card-color))");
+  root.setProperty("--tint", classic ? "var(--card-color)" : "color-mix(in srgb,var(--primary-color) 12%,var(--card-color))");
+  if (!classic) root.setProperty("--badge-color", "color-mix(in srgb,var(--primary-color) 16%,var(--card-color))");
+  root.setProperty("--ticket-color", classic ? "#DDEFD9" : "color-mix(in srgb,var(--accent-color) 18%,var(--card-color))");
+  document.querySelector('meta[name="theme-color"]').content = c[0];
+}
+function saveTheme(){ try { localStorage.setItem(THEME_KEY, JSON.stringify(theme)); } catch { toast("無法儲存主題"); } }
+
+function themePanel(){
+  const dot = x => `<i class="dot" style="background:${x}"></i>`;
+  $("#layer").innerHTML = `<div class="shade top"><div class="card panel" role="dialog" aria-label="主題選擇"><h2>🎨 主題</h2>
+    ${Object.entries(THEMES).map(([id,t])=>`<button class="theme ${id===theme.id?"on":""}" data-act="theme" data-val="${id}">${dot(t.c[2])}${dot(t.c[3])}${t.name}</button>`).join("")}
+    <button class="theme ${theme.id==="custom"?"on":""}" data-act="theme" data-val="custom">✨ 自訂專屬配色</button>
+    ${["背景色","主按鈕色","重點標籤色"].map((n,i)=>`<label class="picker">${n}<input type="color" data-color="${i}" value="${theme.custom[i]}"></label>`).join("")}
+    <button data-act="close">完成</button></div></div>`;
+}
+applyTheme();
+
+// 拖曳調色盤時即時預覽（不重畫面板，避免選色器被關閉）
+document.addEventListener("input", e => {
+  const i = e.target.dataset.color; if (i === undefined) return;
+  theme.custom[i] = e.target.value; theme.id = "custom";
+  applyTheme(); saveTheme();
+  document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("on", b.dataset.val==="custom"));
+});
+
+// ---------- 程式 ----------
+const $ = s => document.querySelector(s);
+const state = { tab: "days", day: 0, plan: 0, area: "全部" };
+const now = new Date(), today = `${now.getMonth()+1}/${now.getDate()}`;
+if (now.getFullYear() === 2027) state.day = Math.max(0, TRIP_DATA.days.findIndex(d => d.date === today));
+
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("kyushu-todos")) || {}; } catch { return {}; } },
+  set(v){ try { localStorage.setItem("kyushu-todos", JSON.stringify(v)); } catch { toast("無法儲存勾選狀態"); } }
+};
+const mapUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const link = (url, text) => `<a class="btn" href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const btn = (act, val, text, on) => `<button data-act="${act}" data-val="${val}" class="${on?'on':''}" ${on?'aria-pressed="true"':''}>${text}</button>`;
+
+let timer;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(timer); timer=setTimeout(()=>t.hidden=true,2000); }
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const a=document.createElement("textarea"); a.value=text; document.body.append(a); a.select();
+    const ok=document.execCommand("copy"); a.remove();
+    if(!ok) return toast("複製失敗，請長按手動複製");
+  }
+  toast("已複製 ✓");
+}
+
+const timeline = () => { const d=TRIP_DATA.days[state.day]; return [...(d.before||[]), ...d.plans[state.plan].timeline, ...(d.after||[])]; };
+const views = {
+  days(){
+    const d = TRIP_DATA.days[state.day], plan = d.plans[state.plan];
+    let h = `<div class="scroll">${TRIP_DATA.days.map((x,i)=>btn("day",i,`<small>Day ${i+1}</small>${x.date} (${x.week})`,i===state.day)).join("")}</div>
+      <h2>Day ${state.day+1}　${d.title}</h2><span class="badge">${d.people}</span>`;
+    if (d.plans.length > 1) h += `<div class="row">${d.plans.map((p,i)=>btn("plan",i,"方案 "+p.label,i===state.plan)).join("")}</div>`;
+    return h + `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
+      <article class="card"><div class="time">${e.t}</div><h3>${e.p}</h3><p class="sub">${e.n||""}</p>
+      ${(e.w||[]).map(t=>`<span class="badge warn">⚠️ ${t}</span>`).join("")}
+      ${e.map||e.ja?`<div class="row">${link(mapUrl(e.map||TRIP_DATA.places[e.ja].join(" ")),"📍 地圖")}${e.ja?btn("driver",i,"🚕 給司機看"):""}</div>`:""}</article>`).join("")}</div>`;
+  },
+  stay(){
+    return `<h2>航班（分批）</h2>`+TRIP_DATA.flights.map(f=>`<div class="card"><span class="badge">${f[0]} ${f[1]}</span><h3>✈️ ${f[2]}</h3><p>${f[3]}</p></div>`).join("")
+      +`<h2>住宿</h2>`+TRIP_DATA.hotels.map((h,i)=>`<div class="card"><span class="badge">${h.date}</span><h3>🏨 ${h.name}</h3><p lang="ja">${h.ja}</p><p class="sub" lang="en">${h.en}</p>${h.tel?`<p>📞 <a href="tel:${h.tel}">${h.tel}</a></p>`:""}<div class="row">${btn("copy",i,"📋 複製日文地址")}${link(mapUrl(h.ja),"📍 地圖")}</div></div>`).join("");
+  },
+  rail(){
+    const f=TRIP_DATA.form;
+    return `<h2>指定席券申込書</h2><div class="card green"><p lang="ja">${f.ja.join("<br>")}</p>
+      <div style="overflow-x:auto"><table lang="ja"><tr><th>乗車日／区間</th><th>時刻／列車</th></tr>${f.rows.map(r=>`<tr><td>${r[0]}<br><b>${r[1]}</b></td><td>${r[2]}<br>${r[3]}</td></tr>`).join("")}</table></div>
+      <p>${f.seat}</p><span class="badge warn">⚠️ ${f.warn}</span><div class="row">${btn("form","","🔍 放大給站務員看")}</div></div>
+      <h2>火車班次總表</h2>`+TRIP_DATA.trains.map(t=>`<div class="card"><span class="badge ${t[5]?"":"warn"}">${t[0]}｜${t[5]?"適用 JR Pass":"Pass 已到期，需另購票"}</span><h3>${t[1]}</h3><div class="time">${t[2]}</div><p>${t[3]}</p><p class="sub">${t[4]}</p>${t[6]?`<span class="badge warn">⚠️ ${t[6]}</span>`:""}</div>`).join("");
+  },
+  food(){
+    const A=TRIP_DATA.areas;
+    return `<div class="scroll">${A.map(a=>btn("area",a,a,a===state.area)).join("")}</div>`+TRIP_DATA.foods.filter(f=>state.area==="全部"||A[f[0]]===state.area).map(([a,name,dish,hours,cash,q])=>`<div class="card"><span class="badge">${A[a]}</span><h3>🍜 ${name}</h3><p>${dish}</p><p class="sub">營業：${hours||"出發前請查詢"}</p>${cash?`<span class="badge warn">⚠️ ${cash}</span>`:""}<div class="row">${link(mapUrl(q||name),"📍 地圖")}</div></div>`).join("");
+  },
+  prep(){
+    const done=store.get(), w=TRIP_DATA.weather;
+    const row=(id,text,extra="")=>`<div style="display:flex;gap:8px"><label style="flex:1"><input type="checkbox" data-todo="${id}" ${done[id]?"checked":""}><span>${text}</span></label>${extra}</div>`;
+    return `<div class="card"><h2>行前清單</h2>${TRIP_DATA.todos.map(t=>row(t[0],t[1])).join("")}
+      ${extras().map(t=>row(t.id,esc(t.text),`<button data-act="deltodo" data-val="${t.id}" aria-label="刪除">✕</button>`)).join("")}
+      <div style="display:flex;gap:8px;margin-top:10px"><input id="newtodo" placeholder="新增待辦" aria-label="新增待辦"><button data-act="addtodo">新增</button></div></div>
+      <div class="card"><h2>❄️ ${w.title}</h2>${w.lines.map(l=>`<p>・${l}</p>`).join("")}<div class="row">${link(w.url,"🌤 tenki.jp 天氣")}</div></div>`;
+  }
+};
+const esc = t => String(t).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+let memoryExtras = [];
+try { const x=JSON.parse(localStorage.getItem("kyushu-extra")); if(Array.isArray(x)) memoryExtras=x; } catch {}
+const extras = () => memoryExtras;
+function saveExtras(){ try { localStorage.setItem("kyushu-extra", JSON.stringify(memoryExtras)); } catch { toast("無法儲存待辦"); } render(); }
+document.addEventListener("keydown", e => { if(e.target.id==="newtodo" && e.key==="Enter" && !e.isComposing) actions.addtodo(); });
+
+function render(){
+  $("#main").innerHTML = views[state.tab]();
+  $("#nav").innerHTML = TRIP_DATA.tabs.map(t=>btn("tab",t.id,`<span>${t.icon}</span>${t.label}`,t.id===state.tab)).join("");
+}
+function close(){ $("#layer").innerHTML=""; }
+
+const actions = {
+  tab(v){ state.tab=v; render(); scrollTo(0,0); },
+  day(v){ const x=$(".scroll").scrollLeft; state.day=+v; state.plan=0; render(); $(".scroll").scrollLeft=x; },
+  plan(v){ state.plan=+v; render(); },
+  area(v){ state.area=v; render(); },
+  copy(v){ copy(TRIP_DATA.hotels[v].ja); },
+  share(){ copy(location.href); },
+  close,
+  addtodo(){ const text=$("#newtodo").value.trim(); if(!text) return; memoryExtras.push({id:"x"+Date.now(),text}); saveExtras(); },
+  deltodo(v){ memoryExtras=memoryExtras.filter(t=>t.id!==v); saveExtras(); },
+  form(){ const f=TRIP_DATA.form;
+    $("#layer").innerHTML=`<div class="overlay top-start" role="dialog" aria-modal="true" lang="ja">${btn("close","","✕ 閉じる")}<p class="req">${f.ja.join("<br>")}</p>${f.rows.map(r=>`<div class="card seg"><b>${r[0]}</b><div>${r[1]}</div><b>${r[2]}</b><p>${r[3]}<br>${f.seat}</p></div>`).join("")}</div>`;
+  },
+  palette: themePanel,
+  theme(v){ theme.id=v; applyTheme(); saveTheme(); themePanel(); },
+  tools(){
+    $("#layer").innerHTML=`<div class="shade"><div class="drawer"><h2>🧰 工具箱</h2>${TRIP_DATA.tools.map(t=>link(t.url,t.label)).join("")}${btn("close","","關閉")}</div></div>`;
+  },
+  driver(v){
+    const [name,address]=TRIP_DATA.places[timeline()[v].ja], j={name,address};
+    $("#layer").innerHTML=`<div class="overlay" role="dialog" aria-modal="true" lang="ja"><p>こちらまでお願いします</p><div class="big">${j.name}</div><div class="big">${j.address}</div>${btn("close","","✕ 閉じる（關閉）")}</div>`;
+  }
+};
+document.addEventListener("click", e => {
+  if (e.target.classList.contains("shade")) return close();
+  const b=e.target.closest("[data-act]"); if(b) actions[b.dataset.act](b.dataset.val);
+});
+document.addEventListener("change", e => {
+  const id=e.target.dataset.todo; if(!id) return;
+  const done=store.get(); done[id]=e.target.checked; store.set(done);
+});
+
+$("#header").innerHTML=`<div><h1>${TRIP_DATA.info.title}</h1><p class="sub">${TRIP_DATA.info.subtitle}</p></div>
+  <div style="display:grid;gap:8px"><button data-act="palette" aria-label="主題">🎨</button><button data-act="share" aria-label="分享">🔗</button><button data-act="tools" aria-label="工具箱">🧰</button></div>`;
+render();
+
+// ---------- PWA：註冊離線快取 ----------
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Service Worker 註冊失敗", err));
+  });
+}
+</script>
+</body>
+</html>
