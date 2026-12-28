@@ -1,5 +1,5 @@
 // Network-First：有網路抓最新版，沒網路或太慢時讀快取
-const CACHE = "kyushu-2027-v3";
+const CACHE = "kyushu-2027-v4";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg", "./data.json"];
 
 self.addEventListener("install", e => {
