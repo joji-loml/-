@@ -1,10 +1,15 @@
 // Network-First：有網路抓最新版，沒網路或太慢時讀快取
-const CACHE = "kyushu-2027-v4";
+const CACHE = "kyushu-2027-v5";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg", "./data.json"];
+const CATS = [1,2,3,4,5].map(n => `./tab${n}.png`); // 導覽列貓咪
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
-    .then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))
+    .then(async c => {
+      await c.addAll(FILES.map(f => new Request(f, { cache: "reload" })));
+      // 單張圖片缺漏時，不讓整個離線功能安裝失敗
+      await Promise.allSettled(CATS.map(f => c.add(new Request(f, { cache: "reload" }))));
+    })
     .then(() => self.skipWaiting()));
 });
 
