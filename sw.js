@@ -1,6 +1,6 @@
 // Network-First：有網路抓最新版，沒網路或太慢時讀快取
-const CACHE = "kyushu-2027-v2";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg"];
+const CACHE = "kyushu-2027-v3";
+const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg", "./data.json"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)

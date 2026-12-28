@@ -66,6 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}td,th{bord
 .day{display:grid;grid-template-columns:52px 32px 1fr auto;border-bottom:1px solid #fff4;padding:6px 0}
 .in{display:block;width:100%;min-width:0;min-height:44px;font:16px inherit;padding:8px;border:1.5px solid var(--text-color);border-radius:10px;background:var(--card-color);color:var(--text-color)}
 .panel label{display:block;border:0}#photos img{width:100%;border-radius:10px;display:block}
+.read{white-space:pre-wrap;font-size:18px;line-height:1.8;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -79,205 +80,37 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}td,th{bord
 // 旅程資料：所有畫面內容都由這裡產生，修改這裡即可
 // ⚠️ 標示「範例」的內容是示意資料，請換成實際訂單
 // =====================================================
-const TRIP_DATA = {
-  // 基本資訊
-  info: {
-    title: "2027 九州福岡・別府・嬉野 8日遊",
-    subtitle: "2027.01.07 (四) - 01.14 (四)｜JR北九州5日券"
-  },
-  // 工具箱連結
-  tools: [
-    { label: "🌤 tenki.jp 天氣", url: "https://tenki.jp/" },
-    { label: "🧳 ecbo cloak 行李寄放", url: "https://cloak.ecbo.io/" },
-    { label: "🛂 Visit Japan Web", url: "https://www.vjw.digital.go.jp/" }
-  ],
-  // 分頁
-  tabs: [
-    { id: "days", icon: "📅", label: "每日行程" },
-    { id: "stay", icon: "✈️", label: "航班住宿" },
-    { id: "rail", icon: "🚄", label: "交通劃位" },
-    { id: "food", icon: "🍜", label: "美食清單" },
-    { id: "prep", icon: "✅", label: "行前＆天氣" }
-  ],
-  // 「給司機看」日文地點：[名稱, 地址]
-  places: {
-    airport:["福岡空港 国際線ターミナル","福岡県福岡市博多区青木739"],
-    blossom:["JR九州ホテル ブラッサム博多中央","福岡県福岡市博多区博多駅前2-2-11"],
-    hakata:["JR博多駅","福岡県福岡市博多区博多駅中央街1-1"],
-    umi:["海地獄","大分県別府市鉄輪559-1"],
-    bokai:["別府温泉 悠彩の宿 望海","大分県別府市北浜3-8-7"],
-    beppu:["JR別府駅","大分県別府市駅前町12-13"],
-    kiyo:["yah.homes 清川（民泊）","福岡県福岡市中央区清川3-3-11"],
-    tenjin:["西鉄福岡（天神）駅","福岡県福岡市中央区天神2丁目11-2"],
-    lib:["武雄市図書館","佐賀県武雄市武雄町大字武雄5304-1"],
-    shrine:["武雄神社","佐賀県武雄市武雄町大字武雄5335"],
-    romon:["武雄温泉楼門","佐賀県武雄市武雄町大字武雄7425"],
-    tosu:["鳥栖プレミアム・アウトレット","佐賀県鳥栖市弥生が丘8-1"]
-  },
-  // 每日行程：before（共同前段）＋ plans 所選方案 ＋ after（共同後段）
-  // 項目：t 時間、p 地點、n 備註、w 重要提醒、ja 對應 places（有填才顯示給司機看）、map 地圖搜尋字
-  days: [
-    { date:"1/7", week:"四", title:"抵達福岡・會合與換票", people:"👥 6人｜分兩班機抵達", plans:[{timeline:[
-      {t:"10:00",p:"上午班機抵達福岡",n:"華航 CI 110（06:50 桃園起飛）"},
-      {t:"抵達後",p:"前往飯店寄放行李",n:"計程車約15分；或接駁車＋地鐵／巴士。順問大件行李可否寄放1晚",ja:"blossom"},
-      {t:"上午",p:"博多站綠色窗口",n:"兌換 JR 北九州5日券，劃好 1/8～1/12 指定席",w:["帶護照"],map:"博多駅 みどりの窓口"},
-      {t:"中午",p:"午餐：喜水丸 或 麵屋兼虎",n:"麵包 DACOMECCA（07:00–19:00，售完即止）",map:"喜水丸 デイトスアネックス店"},
-      {t:"下午",p:"博多車站逛街",n:"AMU PLAZA、博多阪急、KITTE",map:"アミュプラザ博多"},
-      {t:"19:35",p:"下午班機抵達、晚上會合晚餐",n:"華航 CI 116（16:25 桃園起飛）"}]}] },
-    { date:"1/8", week:"五", title:"別府海地獄・望海溫泉", people:"👥 6人｜計程車分2台", plans:[{timeline:[
-      {t:"上午",p:"退房、寄放大件行李",n:"飯店或博多站置物櫃；車站買午餐。阿布10:00選課，11:00後出發",ja:"hakata"},
-      {t:"11:20",p:"博多 → 別府",n:"特急音速19號，13:27到。前班11:00→12:51",w:["JR Pass 第1天"],map:"博多駅"},
-      {t:"13:30",p:"海地獄",info:"umi",n:"車程約15分，溫泉蛋",w:["計程車分2台"],ja:"umi"},
-      {t:"14:45",p:"悠彩の宿 望海",info:"bokai",n:"15:00入住；光芒溫浴棟、7樓露天風呂、快玲免費啤酒冰棒。晚餐18:00–19:30開始",w:["計程車分2台"],ja:"bokai"}]}] },
-    { date:"1/9", week:"六", title:"門司港懷舊漫步", people:"👥 6人｜計程車分2台",
-      before:[
-      {t:"07:00",p:"日出晨湯、早餐",n:"早餐 07:00–08:30 開始"},
-      {t:"10:00",p:"退房 → 別府站",n:"請櫃檯叫車，約3–4分",w:["計程車分2台"],ja:"beppu"},
-      {t:"10:53",p:"別府 → 小倉 → 門司港",n:"音速22號 12:12到小倉（下一班11:19）；轉普通車約13分",w:["JR Pass 第2天"],map:"門司港駅"}],
-      plans:[
-      {label:"A 門司港慢遊",timeline:[
-        {t:"午餐",p:"門司港燒咖哩",n:"伽哩本舖或 Bear Fruits",map:"門司港 焼きカレー"},
-        {t:"下午",p:"懷舊區散步",info:"moji",n:"三井俱樂部、舊大阪商船、藍翼吊橋、展望室、海峽廣場",map:"門司港レトロ"}]},
-      {label:"B 唐戶市場",timeline:[
-        {t:"抵達後",p:"關門聯絡船",n:"步行3分到碼頭，航程約5分，¥400",w:["晴天無強風才搭"],map:"門司港 関門汽船"},
-        {t:"午餐",p:"唐戶市場",n:"握壽司、河豚、海鮮丼；旁有海響館、春帆樓",map:"唐戸市場"},
-        {t:"下午",p:"搭船回門司港",info:"moji",n:"逛懷舊建築、吃燒咖哩",map:"門司港レトロ"}]}],
-      after:[
-      {t:"傍晚",p:"門司港 → 小倉 → 博多",n:"轉特急音速號，每20–30分一班",map:"小倉駅"},
-      {t:"抵博多",p:"領行李 → 清川民宿",n:"晚餐可考慮裏天神居酒屋",w:["計程車分2台"],ja:"kiyo"}] },
-    { date:"1/10", week:"日", title:"柳川遊船・太宰府", people:"👥 6人｜計程車分2台",
-      before:[{t:"08:25",p:"民宿 → 西鐵福岡（天神）站",n:"約8–10分，每台約¥900–1,100；起站上車確保座位",w:["計程車分2台"],ja:"tenjin"}],
-      plans:[
-      {label:"A 包船",timeline:[
-        {t:"進站前",p:"刷 IC 卡，不買套票",n:"交通¥1,990＋包船¥4,333＝每人¥6,323",w:["出發前官網預約パント船A（松月→御花）","包船¥26,000現場全額付"],map:"西鉄福岡天神駅"}]},
-      {label:"B 暖桌船",timeline:[
-        {t:"08:40",p:"天神站北口人工窗口買套票",n:"太宰府・柳川觀光套票¥3,730×6（車票、船票、梅枝餅券）",w:["不要網路預約船"],map:"西鉄福岡天神駅"}]}],
-      after:[
-      {t:"09:00",p:"天神 → 柳川",n:"特急，09:49到（每30分一班）",map:"西鉄柳川駅"},
-      {t:"09:55",p:"柳川遊船",info:"yana",n:"免費接駁車到松月乘船場，航程約60分至御花",map:"松月乗船場 柳川"},
-      {t:"11:45",p:"蒸籠鰻魚飯",n:"若松屋（有桌椅）或元祖本吉屋",map:"若松屋 柳川"},
-      {t:"13:30",p:"接駁巴士回柳川站",n:"約10分"},
-      {t:"14:04",p:"柳川 → 太宰府",n:"二日市轉14:43，14:49到"},
-      {t:"14:50",p:"太宰府天滿宮",info:"dazai",n:"表參道、星巴克、梅枝餅",map:"太宰府天満宮"},
-      {t:"17:02",p:"返回福岡",n:"二日市轉17:13，17:27藥院／17:30天神；晚餐後回民宿",map:"西鉄太宰府駅"}] },
-    { date:"1/11", week:"一", title:"烤魚早餐・市場・接送機", people:"👥 白天6人 → 晚上7人｜計程車分2台", plans:[{timeline:[
-      {t:"07:30",p:"魚ト肴 いとおかし 春吉本店",n:"07:15步行出發（8–10分）。2樓掘式暖桌需脫鞋，限時50分",w:["預約ID PZC23Z","僅收日幣現金","準時07:30"],map:"福岡市中央区春吉3-25-27"},
-      {t:"白天",p:"柳橋連合市場",n:"海鮮、明太子；柳橋食堂08:30開、食堂光10:00開",map:"柳橋連合市場"},
-      {t:"10:00",p:"The Full Full 天神店",n:"明太法國¥500，每人限5條",map:"THE FULL FULL 天神"},
-      {t:"下午",p:"櫛田神社 → 川端通 → 博多運河城",map:"櫛田神社 博多"},
-      {t:"18:00",p:"接機：姊姊與姪女",n:"星宇 JX 840",w:["人數變動：加2人"],ja:"airport"},
-      {t:"20:35",p:"送機：妹妹返台",n:"華航 CI 117，22:20抵桃園",w:["人數變動：減1人，之後7人"],ja:"airport"}]}] },
-    { date:"1/12", week:"二", title:"嬉野溫泉・百年茶屋", people:"👥 7人｜計程車分2台", plans:[{timeline:[
-      {t:"10:00前",p:"退房 → 博多站寄行李",n:"只帶過夜包",w:["計程車分2台"],ja:"hakata"},
-      {t:"11:32",p:"博多 → 武雄溫泉 → 嬉野溫泉",n:"接力海鷗25號 12:30到；同月台轉12:33海鷗25號，12:38到",w:["JR Pass 第5天（最後一天）","12:54班次不停嬉野，有效後一班13:54"],map:"嬉野温泉駅"},
-      {t:"12:38",p:"大正屋接駁車寄行李",n:"約5分",map:"嬉野温泉 大正屋"},
-      {t:"午餐",p:"溫泉湯豆腐",n:"湯豆腐本舗 或 宗庵よこ長",map:"宗庵よこ長"},
-      {t:"下午",p:"百年茶屋與甜點",n:"中島美香園或うれし庵；橋爪菓子舗、Spica",map:"嬉野温泉 中島美香園"},
-      {t:"晚上",p:"大正屋松會席",info:"taisho",n:"椎葉山莊露天風呂、美肌湯",map:"嬉野温泉 大正屋"}]}] },
-    { date:"1/13", week:"三", title:"武雄溫泉／鳥栖 Outlet", people:"👥 7人｜計程車分2台", plans:[
-      {label:"A 武雄溫泉",timeline:[
-        {t:"09:45前",p:"退房、接駁車到嬉野溫泉站",w:["JR Pass 已到期，需另購票"],map:"嬉野温泉駅"},
-        {t:"10:31",p:"嬉野溫泉 → 武雄溫泉",n:"海鷗18號 10:36到；備選10:08或11:09",w:["票價兩處記載不同：¥1,210／¥660，現場確認"],map:"武雄温泉駅"},
-        {t:"10:40",p:"寄放行李",n:"北口観光案内所（09–17時，¥800）或置物櫃",map:"武雄温泉駅 観光案内所"},
-        {t:"10:45",p:"武雄市圖書館・蔦屋書店",info:"lib",n:"約4分，每台約¥800–1,000",w:["計程車分2台"],ja:"lib"},
-        {t:"接續",p:"武雄神社・大楠",info:"shrine",n:"圖書館步行約5分",ja:"shrine"},
-        {t:"接續",p:"武雄溫泉樓門",info:"romon",n:"約4分；可足湯",w:["計程車分2台"],ja:"romon"},
-        {t:"12:30",p:"午餐：カイロ堂佐賀牛便當",n:"或樓門周邊餐廳",w:["カイロ堂僅收現金"],map:"カイロ堂 武雄温泉駅"},
-        {t:"14:16",p:"武雄溫泉 → 博多",n:"接力海鷗直達，15:14到。指定席約¥3,660",w:["需另購票"],map:"博多駅"},
-        {t:"15:20",p:"Blossom 博多中央入住",n:"博多口步行2分",ja:"blossom"},
-        {t:"15:45",p:"博多逛街晚餐",n:"車站商圈、博多運河城",map:"キャナルシティ博多"}]},
-      {label:"B 鳥栖 Outlet",timeline:[
-        {t:"10:00前",p:"退房、接駁車到嬉野溫泉站",w:["JR Pass 已到期，需另購票"],map:"嬉野温泉駅"},
-        {t:"10:31",p:"嬉野 → 武雄溫泉 → 鳥栖",n:"10:39接力海鷗18號，約11:18到鳥栖",map:"鳥栖駅"},
-        {t:"11:30",p:"鳥栖 Premium Outlets",n:"計程車約10–12分，每台¥1,800–2,200；或西鐵巴士20號¥280。服務中心寄包、憑護照領優惠券",w:["計程車分2台"],ja:"tosu"},
-        {t:"16:00",p:"鳥栖 → 博多",n:"特急約21分，或快速35–40分",map:"鳥栖駅"},
-        {t:"傍晚",p:"領行李、Blossom 入住",n:"博多站步行2分",ja:"blossom"}]}] },
-    { date:"1/14", week:"四", title:"滿載而歸", people:"👥 返台人數請確認（班機表列爸媽）", plans:[{timeline:[
-      {t:"08:30",p:"飯店 → 福岡機場國際線",n:"車程約15分",w:["超過4人需分2台計程車"],ja:"airport"},
-      {t:"11:00",p:"華航 CI 111 返台",n:"12:35抵桃園",w:["爸媽回程班機"]}]}] }
-  ],
-  // ===== 航班住宿分頁 =====
-  flights: [ // [日期, 對象, 航班, 時間]
-    ["1/7","上午班去程","中華航空 CI 110","06:50 桃園 ➔ 10:00 福岡"],
-    ["1/7","下午班去程","中華航空 CI 116","16:25 桃園 ➔ 19:35 福岡"],
-    ["1/11","姐班機（抵達）","星宇航空 JX 840","14:45 桃園 ➔ 18:00 福岡"],
-    ["1/11","毛回程","中華航空 CI 117","20:35 福岡 ➔ 22:20 桃園"],
-    ["1/14","爸媽回程","中華航空 CI 111","11:00 福岡 ➔ 12:35 桃園"]
-  ],
-  hotels: [
-    {date:"1/7、1/13", name:"JR九州飯店 Blossom 博多中央（花博中心酒店）", ja:"〒812-0011 福岡県福岡市博多区博多駅前2-2-11", en:"2-2-11 Hakata Ekimae, Hakata-ku, Fukuoka 812-0011", tel:"+81-92-477-8739"},
-    {date:"1/8", name:"別府溫泉 悠彩の宿 望海", ja:"〒874-0920 大分県別府市北浜3-8-7", en:"3-8-7 Kitahama, Beppu, Oita 874-0920", tel:"+81-977-22-1241"},
-    {date:"1/9～1/11（3晚）", name:"福岡清川包棟民宿 yah.homes Kiyokawa", ja:"〒810-0011 福岡県福岡市中央区清川3-3-11", en:"3-3-11 Kiyokawa, Chuo-ku, Fukuoka 810-0011", tel:""},
-    {date:"1/12", name:"嬉野溫泉 大正屋", ja:"〒843-0301 佐賀県嬉野市嬉野町下宿乙2276-1", en:"Otsu-2276-1 Shimojuku, Ureshinomachi, Ureshino, Saga 843-0301", tel:"+81-954-42-1170"}
-  ],
-  // ===== 交通劃位分頁 =====
-  trains: [ // [日期, 區間, 時間, 列車, 備用班次, 是否適用 JR Pass, 提醒]
-    ["1/8","博多 ➔ 別府","11:20 ➔ 13:27","特急 音速19號","前 11:00➔12:51（17號）／後 12:00➔13:57（21號）",true],
-    ["1/9","別府 ➔ 小倉 ➔ 門司港","10:53 ➔ 12:12 到小倉","音速22號，轉普通車","前 10:20➔11:38（20號）／後 11:19➔12:37（24號）／11:52➔13:12（26號）",true],
-    ["1/9","門司港 ➔ 小倉 ➔ 博多","傍晚","普通車＋特急音速號","小倉往博多每20–30分，如 17:05、17:40、18:05、18:40",true],
-    ["1/12","博多 ➔ 武雄溫泉 ➔ 嬉野溫泉","11:32➔12:30／12:33➔12:38","リレーかもめ25號＋かもめ25號","有效後一班 13:54 發",true,"12:54 班次不停嬉野溫泉"],
-    ["1/13","嬉野溫泉 ➔ 武雄溫泉（A）","10:31 ➔ 10:36","かもめ18號","前 09:33➔09:38（14號）／後 11:09➔11:15（22號）",false,"自由座約¥1,210（行程另記¥660，請確認）"],
-    ["1/13","武雄溫泉 ➔ 博多（A）","14:16 ➔ 15:14","リレーかもめ34號","前 13:15➔14:14（30號）／後 15:16➔16:14（38號）",false,"指定席約¥3,660／自由座約¥3,130"],
-    ["1/13","嬉野 ➔ 武雄 ➔ 鳥栖（B）","10:31➔10:36／10:39➔11:18","かもめ18號＋リレーかもめ18號","後一班嬉野 11:09（22號）；直達博多 11:41 到",false],
-    ["1/13","鳥栖 ➔ 博多（B）","隨到隨搭","特急約21分／快速約35分","班次密集",false]
-  ],
-  form: {
-    ja:["みどりの窓口 係員様","JR北部九州版レールパス（5日間）を利用し、以下の指定席の予約をお願いいたします。","（座席は可能な限り近くの席でお願いいたします。）","利用期間：2027年1月8日～1月12日（5日間）","人数：大人 6 名"],
-    rows:[ // [乘車日, 區間, 時刻, 列車]
-      ["1月8日（金）","博多 ➔ 別府","11:20 ➔ 13:27","特急 ソニック19号"],
-      ["1月9日（土）","別府 ➔ 小倉","10:53 ➔ 12:12","特急 ソニック22号"],
-      ["1月9日（土）","小倉 ➔ 博多","（※）午後・夕方便","特急 ソニック"],
-      ["1月12日（火）","博多 ➔ 武雄温泉","11:32 ➔ 12:30","特急 リレーかもめ25号"],
-      ["1月12日（火）","武雄温泉 ➔ 嬉野温泉","12:33 ➔ 12:38","西九州新幹線 かもめ25号"]],
-    seat:"普通車指定席 6名",
-    warn:"申込書寫 6 名，但 1/12 行程是 7 人：請確認第 7 位的車票或 Pass 與座位"
-  },
-  // ===== 美食清單分頁（hours 空白＝Word 未列） =====
-  areas:["全部","博多","天神/春吉/裏天神","門司港/柳川","嬉野/武雄"],
-  foods: [ // [地區, 店名, 必點/特色, 營業時間, 付款限制, 地圖搜尋]
-    [1,"喜水丸 デイトスアネックス店","明太子吃到飽海鮮定食"],
-    [1,"麵屋兼虎","濃郁豚骨魚介沾麵"],
-    [1,"DACOMECCA（ダコメッカ）","麵包，售完即止","07:00–19:00"],
-    [1,"jpnsoba x tempura（中洲）","北海道生蠔、炸物、海膽鮭魚卵飯、蕎麥麵"],
-    [2,"炭劇場むさし坐（武藏座）","爐端燒、串燒；建議預約"],
-    [2,"Sumi Theater 168（伊呂波）","大肥沙丁魚、大蝦、牛排、豚平燒（渡邊通5-2-10）"],
-    [2,"裏天神MARIO","和牛生炸牛排、生義大利麵、蒜香蝦"],
-    [2,"和牛と串燒き 裏天神のれん","和牛、串燒"],
-    [2,"爐端燒 三光橋","爐端燒"],
-    [2,"魚ト肴 いとおかし 春吉本店","銀鱈御手洗燒¥2,000、刺身定食¥3,500、胡麻鯖¥2,300","1/11 07:30 預約（ID PZC23Z）","早餐僅收日幣現金"],
-    [2,"柳橋食堂","海鮮丼 ¥1,500–2,900","08:30 開門"],
-    [2,"食堂光（Shokudo Mitsu）","特上海鮮丼 ¥2,000–3,000","10:00 開門"],
-    [2,"The Full Full 天神店","明太法國¥500、黑松露鹽麵包捲","10:00 開門"],
-    [3,"伽哩本舖","門司港燒咖哩"],
-    [3,"Bear Fruits","門司港燒咖哩"],
-    [3,"唐戶市場（下關）","握壽司、河豚、海鮮丼","週六營業（方案B）"],
-    [3,"若松屋","蒸籠鰻魚飯，有桌椅席"],
-    [3,"元祖本吉屋 沖端店","蒸籠鰻魚飯"],
-    [4,"湯豆腐本舗","大正屋直營溫泉湯豆腐"],
-    [4,"宗庵よこ長","溫泉湯豆腐"],
-    [4,"中島美香園","百年茶鋪品茗"],
-    [4,"うれし庵","抹茶甜點"],
-    [4,"カイロ堂","A5佐賀牛燒肉便當、壽喜燒便當","","僅收現金"]
-  ],
-  // ===== 行前＆天氣分頁（id 用來記憶勾選，請勿重複） =====
-  packing:{
-    all:["護照正本","Visit Japan Web 截圖","日幣現金（含小鈔，供只收現金的店）","實體信用卡（綁定 GO 叫車）","eSIM／漫遊開通","JR Pass 憑證與指定席申込書","旅遊保險資料","發熱衣與羽絨外套","圍巾、手套、毛帽","好走的防滑鞋","保濕乳液、護唇膏（泡湯與乾冷必備）","常備藥品","行動電源（放隨身行李）"],
-    night:["1 天份貼身衣物","隔日換洗衣物","卸妝、洗面乳與保養品小樣","隱形眼鏡／眼鏡","手機充電器","常備藥品","護照與現金隨身"]
-  },
-  // 特色介紹：wiki 為日文維基百科條目（抓照片用）；photos 可放自己的圖片路徑，如 ["./umi.jpg"]
-  intros:{
-    bokai:{title:"別府温泉 悠彩の宿 望海",wiki:["別府タワー","別府温泉"],text:["全館 49 室，緊鄰別府灣與別府塔；15:00 入住、10:00 退房","2024 年 12 月新完工溫浴棟「光芒」：男湯蒼陽の湯、女湯淡月の湯，有內湯、露天與桑拿","7 樓屋頂展望露天風呂看日出與別府塔夜景（6 樓到 7 樓需走樓梯）","湯上り處「快玲」：免費按摩椅、啤酒與冰棒","S3 展望風呂房：自選會席，伊勢龍蝦刺身、河豚鍋、大分和牛壽喜燒","海側／R2 房：特選豪華會席，關竹莢魚、關鯖魚、河豚刺身、大分和牛牛排","早餐一人一鍋現煮白飯＋16 種配菜","旁邊是的濱公園，對面有唐吉訶德與無印良品"]},
-    taisho:{title:"嬉野溫泉 大正屋",wiki:["嬉野温泉"],text:["嬉野溫泉是日本三大美肌湯之一","晚餐享用松會席料理","可利用椎葉山莊露天風呂","嬉野溫泉站有接駁車，約 5 分鐘"]},
-    umi:{title:"海地獄",wiki:["別府地獄めぐり"],text:["鈷藍色溫泉池是代表景色","可品嚐溫泉蛋"]},
-    moji:{title:"門司港懷舊區＆藍翼吊橋",wiki:["門司港レトロ","門司港駅"],text:["復古紅磚「舊門司三井俱樂部」與舊大阪商船","藍翼門司吊橋整點開橋","名物燒咖哩"]},
-    yana:{title:"柳川遊船",wiki:["柳川市"],text:["松月乘船場到御花，約 60 分","パント船（包船）：靠背軟墊，適合晴天與長輩腰背，需官網預約、現場付款","暖桌船（共乘）：冬季暖桌，適合怕冷或想省錢，不需網路預約"]},
-    dazai:{title:"太宰府天滿宮",wiki:["太宰府天満宮"],text:["參拜學問之神","表參道有隈研吾設計的星巴克","現烤梅枝餅（方案 B 可用套票兌換）"]},
-    lib:{title:"武雄市圖書館＆蔦屋書店",wiki:["武雄市図書館"],text:["挑高木質書牆的複合式圖書館","館內有星巴克","僅限指定地點拍照"]},
-    shrine:{title:"武雄神社＆武雄大楠",wiki:["武雄神社"],text:["純白社殿","沿竹林步道可近看樹齡 3,000 年的武雄大楠","從圖書館步行約 5 分，路面平緩"]},
-    romon:{title:"武雄溫泉樓門",wiki:["武雄温泉"],text:["東京車站建築師辰野金吾設計的朱紅地標","適合拍團體照","旁有元湯、蓬萊湯可泡湯"]}
-  },
-  weather:{title:"一月九州天氣", lines:["1、2月平均 6.9～7.8℃","洋蔥式穿搭：發熱衣＋羽絨外套","1月約9天看得到雪，多為飄雪，少積雪","屋台與看夜景最冷，帶手套和圍巾"], url:"https://tenki.jp/"}
-};
+// 行程內容在 data.json（第一次）與 Firebase（之後）；這裡只放介面設定
+const CFG = {"info":{"title":"2027 九州福岡・別府・嬉野 8日遊","subtitle":"2027.01.07 (四) - 01.14 (四)｜JR北九州5日券"},"tools":[{"label":"🌤 tenki.jp 天氣","url":"https://tenki.jp/"},{"label":"🧳 ecbo cloak 行李寄放","url":"https://cloak.ecbo.io/"},{"label":"🛂 Visit Japan Web","url":"https://www.vjw.digital.go.jp/"}],"tabs":[{"id":"days","icon":"📅","label":"每日行程"},{"id":"stay","icon":"✈️","label":"航班住宿"},{"id":"rail","icon":"🚄","label":"交通劃位"},{"id":"food","icon":"🍜","label":"美食清單"},{"id":"prep","icon":"✅","label":"行前＆天氣"}],"packing":{"all":["護照正本","Visit Japan Web 截圖","日幣現金（含小鈔，供只收現金的店）","實體信用卡（綁定 GO 叫車）","eSIM／漫遊開通","JR Pass 憑證與指定席申込書","旅遊保險資料","發熱衣與羽絨外套","圍巾、手套、毛帽","好走的防滑鞋","保濕乳液、護唇膏（泡湯與乾冷必備）","常備藥品","行動電源（放隨身行李）"],"night":["1 天份貼身衣物","隔日換洗衣物","卸妝、洗面乳與保養品小樣","隱形眼鏡／眼鏡","手機充電器","常備藥品","護照與現金隨身"]},"url":"https://tenki.jp/"};
+const DB_URL = "https://kyushu-trip-4af17-default-rtdb.firebaseio.com/";
+const CACHE_KEY = "kyushu-cloud";
+let DB = null, TRIP_DATA = { ...CFG, days:[] };
+let editing = false, online = false, tripRef = null, loading = false, dayPicked = false;
+
+// 雲端內容會放進畫面，先把 < > " 換成無害字元
+const clean = v => typeof v === "string" ? v.replace(/</g,"‹").replace(/>/g,"›").replace(/"/g,"”")
+  : Array.isArray(v) ? v.map(clean) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k,x])=>[k,clean(x)])) : v;
+const arr = v => Object.values(v || {}); // Firebase 會省略空陣列
+function normalize(db){
+  db.days = arr(db.days).map(d=>({...d, before:arr(d.before), after:arr(d.after), plans:arr(d.plans).map(p=>({...p, timeline:arr(p.timeline)}))}));
+  db.days.forEach(d=>[d.before,d.after,...d.plans.map(p=>p.timeline)].forEach(l=>l.forEach(e=>e.tags=arr(e.tags))));
+  db.hotels = arr(db.hotels); db.restaurants = arr(db.restaurants);
+  return db;
+}
+function apply(raw){
+  DB = normalize(clean(raw));
+  const q = DB.trains.seatRequest, areas = arr(DB.areas);
+  TRIP_DATA = { ...CFG, info:DB.info, days:DB.days, areas,
+    flights: arr(DB.flights).map(f=>[f.date,f.who,f.flight,f.time]),
+    hotels: DB.hotels.map(h=>({id:h.id, date:h.stayDates, name:h.name, ja:h.addressJa, en:h.addressEn, tel:h.tel, detail:h.detail})),
+    trains: arr(DB.trains.schedule).map(t=>[t.date,t.section,t.schedule,t.ticket,t.backup,t.jrPass]),
+    form: { ja:[q.title, ...arr(q.requestJa), q.period, q.people], rows:arr(q.rows).map(r=>[r[0],r[1],r[2],r[3]]), seat:"普通車指定席 6名",
+      warn:"申込書寫 6 名，但 1/12 行程是 7 人：請確認第 7 位的車票或 Pass 與座位" },
+    weather: { title:DB.weather.title, url:CFG.url, lines:DB.weather.detail.split("\n").slice(1) } };
+  if (!dayPicked) { const n=new Date(); if(n.getFullYear()===2027) state.day=Math.max(0,DB.days.findIndex(d=>+d.date.slice(5,7)===n.getMonth()+1 && +d.date.slice(8)===n.getDate())); dayPicked=true; }
+  if (state.day >= DB.days.length) state.day = 0;
+  if (!DB.days[state.day].plans[state.plan]) state.plan = 0;
+}
 
 // ---------- 主題 ----------
 // 順序：背景、卡片、主色、輔色、文字邊框
@@ -340,8 +173,6 @@ document.addEventListener("input", e => {
 // ---------- 程式 ----------
 const $ = s => document.querySelector(s);
 const state = { tab: "days", day: 0, plan: 0, area: "全部", sub: "weather", list: "all", city: 0 };
-const now = new Date(), today = `${now.getMonth()+1}/${now.getDate()}`;
-if (now.getFullYear() === 2027) state.day = Math.max(0, TRIP_DATA.days.findIndex(d => d.date === today));
 
 const store = {
   get(){ try { return JSON.parse(localStorage.getItem("kyushu-todos")) || {}; } catch { return {}; } },
@@ -363,21 +194,23 @@ async function copy(text){
   toast("已複製 ✓");
 }
 
-const timeline = () => { const d=TRIP_DATA.days[state.day]; return [...(d.before||[]), ...d.plans[state.plan].timeline, ...(d.after||[])]; };
+const timeline = () => { const d=DB.days[state.day]; return [...d.before, ...(d.plans[state.plan]?.timeline||[]), ...d.after]; };
+const detailBtn = x => x.detail ? btn("intro",x.id,"📖 詳細介紹") : "";
 const views = {
   days(){
-    const d = TRIP_DATA.days[state.day], plan = d.plans[state.plan];
-    let h = `<div class="scroll">${TRIP_DATA.days.map((x,i)=>btn("day",i,`<small>Day ${i+1}</small>${x.date} (${x.week})`,i===state.day)).join("")}</div>
-      <h2>Day ${state.day+1}　${d.title}</h2><span class="badge">${d.people}</span>`;
-    if (d.plans.length > 1) h += `<div class="row">${d.plans.map((p,i)=>btn("plan",i,"方案 "+p.label,i===state.plan)).join("")}</div>`;
-    return h + `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
-      <article class="card"><div class="time">${e.t}</div><h3>${e.p}</h3><p class="sub">${e.n||""}</p>
-      ${(e.w||[]).map(t=>`<span class="badge warn">⚠️ ${t}</span>`).join("")}
-      ${e.map||e.ja?`<div class="row">${link(mapUrl(e.map||TRIP_DATA.places[e.ja].join(" ")),"📍 地圖")}${e.ja?btn("driver",i,"🚕 給司機看"):""}${e.info?btn("intro",e.info,"📖 特色介紹"):""}</div>`:""}</article>`).join("")}</div>`;
+    const d = DB.days[state.day];
+    let h = `<div class="scroll">${DB.days.map((x,i)=>btn("day",i,`<small>Day ${i+1}</small>${+x.date.slice(5,7)}/${+x.date.slice(8)} (${x.weekday})`,i===state.day)).join("")}</div>
+      <h2>Day ${state.day+1}　${d.title}</h2><span class="badge">${d.people||""}</span>`;
+    if (d.plans.length > 1) h += `<div class="row">${d.plans.map((p,i)=>btn("plan",i,p.label,i===state.plan)).join("")}</div>`;
+    h += `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
+      <article class="card"><div class="time">${e.time||""}</div><h3>${e.title}</h3><p class="sub">${e.note||""}</p>
+      ${e.tags.map(t=>`<span class="badge warn">⚠️ ${t}</span>`).join("")}
+      <div class="row">${e.map?link(mapUrl(e.map),"📍 地圖"):""}${e.driver?btn("driver",i,"🚕 給司機看"):""}${detailBtn(e)}${editing?btn("edit",e.id,"✏️ 修改")+btn("del",e.id,"🗑️ 刪除"):""}</div></article>`).join("")}</div>`;
+    return h + (editing ? btn("edit","new","＋ 新增行程卡片") : "");
   },
   stay(){
     return `<h2>航班（分批）</h2>`+TRIP_DATA.flights.map(f=>`<div class="card"><span class="badge">${f[0]} ${f[1]}</span><h3>✈️ ${f[2]}</h3><p>${f[3]}</p></div>`).join("")
-      +`<h2>住宿</h2>`+TRIP_DATA.hotels.map((h,i)=>`<div class="card"><span class="badge">${h.date}</span><h3>🏨 ${h.name}</h3><p lang="ja">${h.ja}</p><p class="sub" lang="en">${h.en}</p>${h.tel?`<p>📞 <a href="tel:${h.tel}">${h.tel}</a></p>`:""}<div class="row">${btn("copy",i+":ja","📋 複製日文")}${btn("copy",i+":en","📋 複製英文")}${link(mapUrl(h.ja),"📍 地圖")}${i===1?btn("intro","bokai","📖 特色介紹"):i===3?btn("intro","taisho","📖 特色介紹"):""}</div></div>`).join("");
+      +`<h2>住宿</h2>`+TRIP_DATA.hotels.map((h,i)=>`<div class="card"><span class="badge">${h.date}</span><h3>🏨 ${h.name}</h3><p lang="ja">${h.ja}</p><p class="sub" lang="en">${h.en}</p>${h.tel?`<p>📞 <a href="tel:${h.tel}">${h.tel}</a></p>`:""}<div class="row">${btn("copy",i+":ja","📋 複製日文")}${btn("copy",i+":en","📋 複製英文")}${link(mapUrl(h.ja),"📍 地圖")}${detailBtn(h)}${editing?btn("edit",h.id,"✏️ 修改"):""}</div></div>`).join("");
   },
   rail(){
     const f=TRIP_DATA.form;
@@ -387,9 +220,10 @@ const views = {
       <h2>火車班次總表</h2>`+TRIP_DATA.trains.map(t=>`<div class="card"><span class="badge ${t[5]?"":"warn"}">${t[0]}｜${t[5]?"適用 JR Pass":"Pass 已到期，需另購票"}</span><h3>${t[1]}</h3><div class="time">${t[2]}</div><p>${t[3]}</p><p class="sub">${t[4]}</p>${t[6]?`<span class="badge warn">⚠️ ${t[6]}</span>`:""}</div>`).join("");
   },
   food(){
-    const A=TRIP_DATA.areas, mine=load("kyushu-foods",[]);
-    const all=[...mine.map(m=>({...m,mine:true})),...TRIP_DATA.foods.map(f=>({f}))];
-    return `<div class="row" style="margin:0 0 10px">${btn("addfood","","＋ 新增餐廳")}${mine.length?btn("export","","匯出 JSON"):""}</div><div class="scroll">${A.map(a=>btn("area",a,a,a===state.area)).join("")}</div>`+all.filter(x=>state.area==="全部"||A[x.f[0]]===state.area).map(x=>{const [a,name,dish,hours,cash,q,note]=x.f.map((v,i)=>i?esc(v||""):v);return `<div class="card"><span class="badge">${A[a]||"其他"}</span>${x.mine?'<span class="badge">自己新增</span>':""}<h3>🍜 ${name}</h3><p>${dish}</p><p class="sub">${note||"營業："+(hours||"出發前請查詢")}</p>${cash?`<span class="badge warn">⚠️ ${cash}</span>`:""}<div class="row">${link(mapUrl(x.f[5]||x.f[1]),"📍 地圖")}${x.mine?btn("delfood",x.id,"刪除"):""}</div></div>`}).join("");
+    const A=TRIP_DATA.areas, old=load("kyushu-foods",[]);
+    return (editing?`<div class="row" style="margin:0 0 10px">${btn("edit","newfood","＋ 新增餐廳")}${old.length?btn("upload","",`上傳本機舊餐廳（${old.length}）`):""}${btn("export","","備份 JSON")}</div>`:"")
+      +`<div class="scroll">${A.map(a=>btn("area",a,a,a===state.area)).join("")}</div>`
+      +DB.restaurants.filter(r=>state.area==="全部"||r.area===state.area).map(r=>`<div class="card"><span class="badge">${r.area}</span><h3>🍜 ${r.name}</h3><p>${r.recommend||""}</p><p class="sub">營業：${r.hours||"出發前請查詢"}</p>${r.payment?`<span class="badge warn">⚠️ ${r.payment}</span>`:""}<div class="row">${link(mapUrl(r.map||r.name),"📍 地圖")}${detailBtn(r)}${editing?btn("edit",r.id,"✏️ 修改")+btn("del",r.id,"🗑️ 刪除"):""}</div></div>`).join("");
   },
   prep(){
     const seg=(act,cur,list)=>`<div class="seg-ctl">${list.map(([v,t])=>btn(act,v,t,v===cur)).join("")}</div>`;
@@ -442,26 +276,100 @@ function weatherView(){
 }
 
 function modal(html){ $("#layer").innerHTML=`<div class="shade top"><div class="card panel" role="dialog" aria-modal="true">${html}${btn("close","","關閉")}</div></div>`; }
-async function showIntro(key){
-  const o=TRIP_DATA.intros[key];
-  modal(`<h2>📖 ${o.title}</h2><div id="photos" data-key="${key}">${(o.photos||[]).map(u=>`<img src="${u}" alt="${o.title}">`).join("")}</div><ul style="padding-left:18px">${o.text.map(t=>`<li>${t}</li>`).join("")}</ul>${link(mapUrl(o.title),"📍 Google Maps 看更多實景照片")}`);
-  if(o.photos) return;
-  for(const title of o.wiki){
-    try {
-      const j=await (await fetch("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title))).json();
-      const box=$("#photos");
-      if(!box||box.dataset.key!==key) return;
-      if(!j.thumbnail) continue;
-      const fig=document.createElement("figure"), img=new Image();
-      img.crossOrigin="anonymous"; img.alt=title; img.onerror=()=>fig.remove(); img.src=j.thumbnail.source;
-      fig.innerHTML=`<figcaption class="sub"><a href="https://ja.wikipedia.org/wiki/${encodeURIComponent(title)}" target="_blank" rel="noopener">周邊參考：${title}（維基百科）</a></figcaption>`;
-      fig.prepend(img); box.append(fig);
-    } catch {}
-  }
+const WIKI = [["海地獄","別府地獄めぐり"],["望海","別府タワー"],["大正屋","嬉野温泉"],["懷舊區","門司港レトロ"],["柳川遊船","柳川市"],["太宰府天滿宮","太宰府天満宮"],["圖書館","武雄市図書館"],["武雄神社","武雄神社"],["樓門","武雄温泉"]];
+const listsOf = db => [...db.days.flatMap(d=>[d.before,...d.plans.map(p=>p.timeline),d.after]), db.hotels, db.restaurants];
+const findItem = id => listsOf(DB).flat().find(x=>x.id===id);
+async function showIntro(id){
+  const o=findItem(id); if(!o) return;
+  const name=o.title||o.name;
+  modal(`<h2>📖 ${name}</h2><div id="photos" data-key="${id}"></div><div class="read">${o.detail}</div>${link(mapUrl(o.map||o.addressJa||name),"📸 查看 Google Maps 實景與菜單照")}`);
+  const hit=WIKI.find(([k])=>name.includes(k)); if(!hit) return;
+  try {
+    const j=await (await fetch("https://ja.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(hit[1]))).json();
+    const box=$("#photos"); if(!box||box.dataset.key!==id||!j.thumbnail) return;
+    const img=new Image(); img.crossOrigin="anonymous"; img.alt=hit[1]; img.onerror=()=>box.innerHTML=""; img.src=j.thumbnail.source;
+    const cap=document.createElement("p"); cap.className="sub"; cap.textContent="周邊參考照：維基百科「"+hit[1]+"」";
+    box.append(img,cap);
+  } catch {}
 }
+
+const field = (id,label,val="",rows=0) => `<label>${label}${rows?`<textarea class="in" id="${id}" rows="${rows}">${val||""}</textarea>`:`<input class="in" id="${id}" value="${val||""}">`}</label>`;
+const val = id => ($("#"+id)?.value || "").trim();
+function editForm(id){
+  if(!online) return toast("目前離線，無法編輯");
+  const o=findItem(id)||{}, isFood=id==="newfood"||DB.restaurants.some(x=>x.id===id), isHotel=DB.hotels.some(x=>x.id===id);
+  let h;
+  if(isFood) h=field("name","名稱（必填）",o.name)+`<label>地區<select class="in" id="area">${TRIP_DATA.areas.slice(1).map(a=>`<option ${a===o.area?"selected":""}>${a}</option>`).join("")}</select></label>`
+    +field("recommend","推薦食物與價格",o.recommend)+field("hours","營業時間",o.hours)+field("payment","付款限制／標籤",o.payment)+field("map","地點（地圖搜尋字）",o.map)+field("detail","詳細介紹",o.detail,8);
+  else if(isHotel) h=`<p>${o.name}</p>`+field("detail","詳細介紹",o.detail,12);
+  else h=field("time","時間",o.time)+field("title","標題（必填）",o.title)+field("note","備註",o.note,2)+field("tags","提醒標籤（一行一個）",(o.tags||[]).join("\n"),2)+field("map","地圖搜尋字",o.map)
+    +field("dname","司機看：日文名稱",o.driver?.name)+field("daddr","司機看：日文地址",o.driver?.address)+field("detail","詳細介紹",o.detail,8)
+    +(id==="new"?`<label>插在哪一張後面<select class="in" id="after">${timeline().map(e=>`<option value="${e.id}">${e.time} ${e.title}</option>`).join("")}</select></label>`:"");
+  modal(`<h2>✏️ 編輯</h2>${h}${btn("saveitem",id,"💾 儲存並同步")}`);
+}
+// 用交易寫入，只改指定項目，避免蓋掉別人剛改的內容
+async function commit(change){
+  if(!online||!tripRef) { toast("目前離線，未儲存"); return false; }
+  try { const r=await tripRef.transaction(cur=>{ if(!cur) return; normalize(cur); change(cur); return cur; });
+    if(!r.committed) throw 0; toast("已同步 ✓"); return true;
+  } catch { toast("儲存失敗，請再試一次"); return false; }
+}
+async function saveItem(id){
+  const isFood=!!$("#area"), isHotel=!isFood&&!$("#title");
+  if((isFood&&!val("name"))||(!isFood&&!isHotel&&!val("title"))) return toast("請填寫必填欄位");
+  let data;
+  if(isHotel) data={detail:val("detail")};
+  else if(isFood) data=Object.fromEntries(["name","area","recommend","hours","payment","map","detail"].map(k=>[k,val(k)]));
+  else data={time:val("time"),title:val("title"),note:val("note"),tags:val("tags").split("\n").filter(Boolean),map:val("map"),detail:val("detail"),
+    driver:val("dname")||val("daddr")?{name:val("dname"),address:val("daddr")}:null};
+  const after=val("after"), day=state.day, plan=state.plan, newId="x"+Date.now();
+  const ok=await commit(db=>{
+    if(id==="newfood") return db.restaurants.unshift({id:newId,...data});
+    if(id==="new"){ const d=db.days[day]; for(const l of [d.before,d.plans[plan].timeline,d.after]){ const i=l.findIndex(x=>x.id===after); if(i>=0) return l.splice(i+1,0,{id:newId,...data}); } return d.plans[plan].timeline.push({id:newId,...data}); }
+    for(const l of listsOf(db)){ const x=l.find(y=>y.id===id); if(x) return Object.assign(x,data); }
+  });
+  if(ok) close();
+}
+
+function loadScript(src){ return new Promise((ok,no)=>{ const s=document.createElement("script"); s.src=src; s.onload=ok; s.onerror=()=>{s.remove();no();}; document.head.append(s); }); }
+async function connect(seed){
+  if(tripRef||loading) return; loading=true;
+  try {
+    const base="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+    await loadScript(base+"app-compat.js"); await loadScript(base+"database-compat.js");
+    if(!firebase.apps.length) firebase.initializeApp({databaseURL:DB_URL});
+    const db=firebase.database(); tripRef=db.ref("trip");
+    let seeding=false;
+    db.ref(".info/connected").on("value",s=>{ online=s.val()===true; });
+    tripRef.on("value",async s=>{
+      const v=s.val();
+      if(v){ try { localStorage.setItem(CACHE_KEY,JSON.stringify(v)); } catch {} apply(v); refresh(); }
+      else if(seed&&!seeding){ seeding=true; try { await tripRef.transaction(c=>c===null?seed:undefined); } catch { toast("雲端初始化失敗，請檢查資料庫規則"); } seeding=false; }
+    }, ()=>toast("無法讀取雲端資料，請檢查資料庫規則"));
+  } catch {}
+  loading=false;
+}
+function refresh(){
+  const x=$(".scroll")?.scrollLeft, typing=$("#newtodo")?.value;
+  renderHeader(); render();
+  if($(".scroll")) $(".scroll").scrollLeft=x||0;
+  if(typing) $("#newtodo").value=typing;
+}
+async function start(){
+  let cached=null, seed=null;
+  try { cached=JSON.parse(localStorage.getItem(CACHE_KEY)); } catch {}
+  if(cached){ apply(cached); refresh(); }
+  try { const r=await fetch("./data.json"); if(r.ok) seed=await r.json(); } catch {}
+  if(!DB && seed){ apply(seed); refresh(); }
+  if(!DB) $("#main").innerHTML='<div class="card">讀不到行程資料，請連上網路後重新開啟。</div>';
+  connect(seed);
+  window.addEventListener("online",()=>connect(seed));
+}
+
 document.addEventListener("keydown", e => { if(e.target.id==="newtodo" && e.key==="Enter" && !e.isComposing) actions.additem(); });
 
 function render(){
+  if(!DB) return;
   $("#main").innerHTML = views[state.tab]();
   $("#nav").innerHTML = TRIP_DATA.tabs.map(t=>btn("tab",t.id,`<span>${t.icon}</span>${t.label}`,t.id===state.tab)).join("");
 }
@@ -481,14 +389,15 @@ const actions = {
   city(v){ state.city=+v; render(); fetchWx(+v); },
   additem(){ const text=$("#newtodo").value.trim(); if(!text) return; save("kyushu-pack",[...load("kyushu-pack",[]),{id:"p"+Date.now(),list:state.list,text}]); render(); },
   delitem(id){ for(const k of ["kyushu-pack","kyushu-extra"]) save(k,load(k,[]).filter(x=>x.id!==id)); render(); },
-  addfood(){ const f=(id,t)=>`<label>${t}<input class="in" id="${id}"></label>`;
-    modal(`<h2>＋ 新增餐廳</h2>${f("fn","名稱（必填）")}<label>地區<select class="in" id="fa">${TRIP_DATA.areas.slice(1).map((a,i)=>`<option value="${i+1}">${a}</option>`).join("")}</select></label>${f("ft","特色標籤（如：僅收現金）")}${f("fd","推薦食物與價格")}${f("fp","地點／備註")}${btn("savefood","","加入清單")}`); },
-  savefood(){ const g=id=>$("#"+id).value.trim(); if(!g("fn")) return toast("請填餐廳名稱");
-    save("kyushu-foods",[{id:"f"+Date.now(),f:[+g("fa"),g("fn"),g("fd"),"",g("ft"),"",g("fp")]},...load("kyushu-foods",[])]); state.area="全部"; close(); render(); },
-  delfood(id){ save("kyushu-foods",load("kyushu-foods",[]).filter(x=>x.id!==id)); render(); },
-  export(){ const t=load("kyushu-foods",[]).map(x=>"    "+JSON.stringify(x.f)+",").join("\n");
-    modal(`<h2>匯出 JSON</h2><p class="sub">貼到 TRIP_DATA 的 foods: [ 下一行</p><textarea class="in" id="out" rows="8" readonly>${esc(t)}</textarea>${btn("copyout","","📋 複製")}`); },
+  edit: editForm,
+  saveitem: saveItem,
+  async del(id){ if(confirm("確定刪除？全家的手機都會同步刪除")) await commit(db=>{ for(const l of listsOf(db)){ const i=l.findIndex(x=>x.id===id); if(i>=0) return l.splice(i,1); } }); },
+  async upload(){ const old=load("kyushu-foods",[]), A=TRIP_DATA.areas;
+    if(await commit(db=>old.forEach(({id,f})=>{ if(!db.restaurants.some(r=>r.id===id)) db.restaurants.unshift({id,area:A[f[0]],name:f[1],recommend:f[2],payment:f[4],detail:f[6]||""}); }))) { save("kyushu-foods",[]); render(); } },
+  export(){ modal(`<h2>備份 JSON</h2><textarea class="in" id="out" rows="8" readonly>${JSON.stringify(DB).replace(/&/g,"&amp;")}</textarea>${btn("copyout","","📋 複製")}`); },
   copyout(){ copy($("#out").value); },
+  lock(){ if(editing){ editing=false; refresh(); return; } modal(`<h2>✏️ 編輯模式</h2><label>請輸入密碼<input class="in" id="pw" type="password" inputmode="numeric"></label>${btn("unlock","","開啟")}`); },
+  unlock(){ if(val("pw")!=="2027") return toast("密碼錯誤"); editing=true; close(); refresh(); },
   form(){ const f=TRIP_DATA.form;
     $("#layer").innerHTML=`<div class="overlay top-start" role="dialog" aria-modal="true" lang="ja">${btn("close","","✕ 閉じる")}<p class="req">${f.ja.join("<br>")}</p>${f.rows.map(r=>`<div class="card seg"><b>${r[0]}</b><div>${r[1]}</div><b>${r[2]}</b><p>${r[3]}<br>${f.seat}</p></div>`).join("")}</div>`;
   },
@@ -511,9 +420,12 @@ document.addEventListener("change", e => {
   const done=store.get(); done[id]=e.target.checked; store.set(done);
 });
 
-$("#header").innerHTML=`<div><h1>${TRIP_DATA.info.title}</h1><p class="sub">${TRIP_DATA.info.subtitle}</p></div>
-  <div style="display:grid;gap:8px"><button data-act="palette" aria-label="主題">🎨</button><button data-act="share" aria-label="分享">🔗</button><button data-act="tools" aria-label="工具箱">🧰</button></div>`;
-render();
+function renderHeader(){
+  $("#header").innerHTML=`<div><h1>${TRIP_DATA.info.title}</h1><p class="sub">${TRIP_DATA.info.subtitle}</p></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-act="palette" aria-label="主題">🎨</button><button data-act="share" aria-label="分享">🔗</button><button data-act="tools" aria-label="工具箱">🧰</button><button data-act="lock" aria-label="編輯開關" aria-pressed="${editing}" class="${editing?"on":""}">✏️</button></div>`;
+}
+renderHeader();
+start();
 
 CITIES.forEach((_,i)=>fetchWx(i));
 window.addEventListener("online",()=>CITIES.forEach((_,i)=>fetchWx(i)));
