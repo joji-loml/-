@@ -67,6 +67,11 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}td,th{bord
 .in{display:block;width:100%;min-width:0;min-height:44px;font:16px inherit;padding:8px;border:1.5px solid var(--text-color);border-radius:10px;background:var(--card-color);color:var(--text-color)}
 .panel label{display:block;border:0}#photos img{width:100%;border-radius:10px;display:block}
 .read{white-space:pre-wrap;font-size:18px;line-height:1.8;overflow-wrap:anywhere}
+nav button{gap:4px}
+nav button.on{background:transparent;color:var(--text-color);font-weight:800}
+nav button:active{opacity:.7}
+.cat{width:34px;height:34px;object-fit:cover;border-radius:8px;border:1px solid var(--text-color);transition:transform .15s}
+nav .on .cat{transform:scale(1.12);outline:2.5px solid var(--primary-color);outline-offset:1px}
 </style>
 </head>
 <body>
@@ -371,7 +376,7 @@ document.addEventListener("keydown", e => { if(e.target.id==="newtodo" && e.key=
 function render(){
   if(!DB) return;
   $("#main").innerHTML = views[state.tab]();
-  $("#nav").innerHTML = TRIP_DATA.tabs.map(t=>btn("tab",t.id,`<span>${t.icon}</span>${t.label}`,t.id===state.tab)).join("");
+  $("#nav").innerHTML = TRIP_DATA.tabs.map((t,i)=>btn("tab",t.id,`<img class="cat" src="./tab${i+1}.png" alt="" onerror="this.replaceWith('${t.icon}')">${t.label}`,t.id===state.tab)).join("");
 }
 function close(){ $("#layer").innerHTML=""; }
 
