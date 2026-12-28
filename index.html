@@ -81,7 +81,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}td,th{bord
 // ⚠️ 標示「範例」的內容是示意資料，請換成實際訂單
 // =====================================================
 // 行程內容在 data.json（第一次）與 Firebase（之後）；這裡只放介面設定
-const CFG = {"info":{"title":"2027 九州福岡・別府・嬉野 8日遊","subtitle":"2027.01.07 (四) - 01.14 (四)｜JR北九州5日券"},"tools":[{"label":"🌤 tenki.jp 天氣","url":"https://tenki.jp/"},{"label":"🧳 ecbo cloak 行李寄放","url":"https://cloak.ecbo.io/"},{"label":"🛂 Visit Japan Web","url":"https://www.vjw.digital.go.jp/"}],"tabs":[{"id":"days","icon":"📅","label":"每日行程"},{"id":"stay","icon":"✈️","label":"航班住宿"},{"id":"rail","icon":"🚄","label":"交通劃位"},{"id":"food","icon":"🍜","label":"美食清單"},{"id":"prep","icon":"✅","label":"行前＆天氣"}],"packing":{"all":["護照正本","Visit Japan Web 截圖","日幣現金（含小鈔，供只收現金的店）","實體信用卡（綁定 GO 叫車）","eSIM／漫遊開通","JR Pass 憑證與指定席申込書","旅遊保險資料","發熱衣與羽絨外套","圍巾、手套、毛帽","好走的防滑鞋","保濕乳液、護唇膏（泡湯與乾冷必備）","常備藥品","行動電源（放隨身行李）"],"night":["1 天份貼身衣物","隔日換洗衣物","卸妝、洗面乳與保養品小樣","隱形眼鏡／眼鏡","手機充電器","常備藥品","護照與現金隨身"]},"url":"https://tenki.jp/"};
+const CFG = {"info":{"title":"2027 九州福岡・別府・嬉野 8日遊","subtitle":"2027.01.07 (四) - 01.14 (四)"},"tools":[{"label":"🌤 tenki.jp 天氣","url":"https://tenki.jp/"},{"label":"🧳 ecbo cloak 行李寄放","url":"https://cloak.ecbo.io/"},{"label":"🛂 Visit Japan Web","url":"https://www.vjw.digital.go.jp/"}],"tabs":[{"id":"days","icon":"📅","label":"每日行程"},{"id":"stay","icon":"✈️","label":"航班住宿"},{"id":"rail","icon":"🚄","label":"交通劃位"},{"id":"food","icon":"🍜","label":"美食清單"},{"id":"prep","icon":"✅","label":"行前＆天氣"}],"packing":{"all":["護照正本","Visit Japan Web 截圖","日幣現金（含小鈔，供只收現金的店）","實體信用卡（綁定 GO 叫車）","eSIM／漫遊開通","JR Pass 憑證與指定席申込書","旅遊保險資料","發熱衣與羽絨外套","圍巾、手套、毛帽","好走的防滑鞋","保濕乳液、護唇膏（泡湯與乾冷必備）","常備藥品","行動電源（放隨身行李）"],"night":["1 天份貼身衣物","隔日換洗衣物","卸妝、洗面乳與保養品小樣","隱形眼鏡／眼鏡","手機充電器","常備藥品","護照與現金隨身"]},"url":"https://tenki.jp/"};
 const DB_URL = "https://kyushu-trip-4af17-default-rtdb.firebaseio.com/";
 const CACHE_KEY = "kyushu-cloud";
 let DB = null, TRIP_DATA = { ...CFG, days:[] };
@@ -100,7 +100,7 @@ function normalize(db){
 function apply(raw){
   DB = normalize(clean(raw));
   const q = DB.trains.seatRequest, areas = arr(DB.areas);
-  TRIP_DATA = { ...CFG, info:DB.info, days:DB.days, areas,
+  TRIP_DATA = { ...CFG, info:{...DB.info, subtitle:(DB.info.subtitle||"").replace(/｜JR北九州5日券/,"")}, days:DB.days, areas,
     flights: arr(DB.flights).map(f=>[f.date,f.who,f.flight,f.time]),
     hotels: DB.hotels.map(h=>({id:h.id, date:h.stayDates, name:h.name, ja:h.addressJa, en:h.addressEn, tel:h.tel, detail:h.detail})),
     trains: arr(DB.trains.schedule).map(t=>[t.date,t.section,t.schedule,t.ticket,t.backup,t.jrPass]),
@@ -272,7 +272,7 @@ function weatherView(){
     ${D.time.map((t,n)=>`<div class="day"><span>${+t.slice(5,7)}/${+t.slice(8)}</span><span>${wx(D.weather_code[n])[0]}</span><span>☔${pct(D.precipitation_probability_max[n])}</span><span>${Math.round(D.temperature_2m_min[n])}° / ${Math.round(D.temperature_2m_max[n])}°</span></div>`).join("")}
     <small>更新：${new Date(x.at).toLocaleString("zh-TW")}｜資料：Open-Meteo.com</small></div>`;
   }
-  return h+`<div class="card"><h2>🧣 ${w.title}</h2>${w.lines.map(l=>`<p>・${l}</p>`).join("")}<div class="row">${link(w.url,"tenki.jp")}</div></div>`;
+  return h;
 }
 
 function modal(html){ $("#layer").innerHTML=`<div class="shade top"><div class="card panel" role="dialog" aria-modal="true">${html}${btn("close","","關閉")}</div></div>`; }
