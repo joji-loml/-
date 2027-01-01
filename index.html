@@ -75,6 +75,7 @@ nav .on .cat{transform:scale(1.18)}
 .cat.pop{animation:pop .35s ease-out}
 @keyframes pop{0%{transform:scale(1)}55%{transform:scale(1.3)}100%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.cat,.cat.pop{animation:none;transition:none}}
+.drawer{max-height:85vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -89,7 +90,7 @@ nav .on .cat{transform:scale(1.18)}
 // ⚠️ 標示「範例」的內容是示意資料，請換成實際訂單
 // =====================================================
 // 行程內容在 data.json（第一次）與 Firebase（之後）；這裡只放介面設定
-const CFG = {"info":{"title":"2027 九州福岡・別府・嬉野 8日遊","subtitle":"2027.01.07 (四) - 01.14 (四)"},"tools":[{"label":"🌤 tenki.jp 天氣","url":"https://tenki.jp/"},{"label":"🧳 ecbo cloak 行李寄放","url":"https://cloak.ecbo.io/"},{"label":"🛂 Visit Japan Web","url":"https://www.vjw.digital.go.jp/"}],"tabs":[{"id":"days","icon":"📅","label":"每日行程"},{"id":"stay","icon":"✈️","label":"航班住宿"},{"id":"rail","icon":"🚄","label":"交通劃位"},{"id":"food","icon":"🍜","label":"美食清單"},{"id":"prep","icon":"✅","label":"行前＆天氣"}],"packing":{"all":["護照正本","Visit Japan Web 截圖","日幣現金（含小鈔，供只收現金的店）","實體信用卡（綁定 GO 叫車）","eSIM／漫遊開通","JR Pass 憑證與指定席申込書","旅遊保險資料","發熱衣與羽絨外套","圍巾、手套、毛帽","好走的防滑鞋","保濕乳液、護唇膏（泡湯與乾冷必備）","常備藥品","行動電源（放隨身行李）"],"night":["1 天份貼身衣物","隔日換洗衣物","卸妝、洗面乳與保養品小樣","隱形眼鏡／眼鏡","手機充電器","常備藥品","護照與現金隨身"]},"url":"https://tenki.jp/"};
+const CFG = {"info": {"title": "2027 九州福岡・別府・嬉野 8日遊", "subtitle": "2027.01.07 (四) - 01.14 (四)"}, "tools": [{"label": "🚕 GO 計程車叫車", "url": "https://go.goinc.jp/"}, {"label": "🧳 ecbo cloak 行李寄放預約", "url": "https://cloak.ecbo.io/zh-TW"}, {"label": "🛂 Visit Japan Web（入境/免稅QR）", "url": "https://vjw-lp.digital.go.jp/zh-hant/"}, {"label": "🗣️ 中日即時語音/文字翻譯", "url": "https://translate.google.com/?sl=zh-TW&tl=ja"}, {"label": "🚆 JR 九州即時列車運行情報", "url": "https://www.jrkyushu.co.jp/trains/unkou.php"}], "tabs": [{"id": "days", "icon": "📅", "label": "每日行程"}, {"id": "stay", "icon": "✈️", "label": "航班住宿"}, {"id": "rail", "icon": "🚄", "label": "交通劃位"}, {"id": "food", "icon": "🍜", "label": "美食清單"}, {"id": "prep", "icon": "✅", "label": "行前＆天氣"}], "packing": {"all": ["護照正本", "Visit Japan Web 截圖", "日幣現金（含小鈔，供只收現金的店）", "實體信用卡（綁定 GO 叫車）", "eSIM／漫遊開通", "JR Pass 憑證與指定席申込書", "旅遊保險資料", "發熱衣與羽絨外套", "圍巾、手套、毛帽", "好走的防滑鞋", "保濕乳液、護唇膏（泡湯與乾冷必備）", "常備藥品", "行動電源（放隨身行李）"], "night": ["1 天份貼身衣物", "隔日換洗衣物", "卸妝、洗面乳與保養品小樣", "隱形眼鏡／眼鏡", "手機充電器", "常備藥品", "護照與現金隨身"]}, "url": "https://tenki.jp/"};
 const DB_URL = "https://kyushu-trip-4af17-default-rtdb.firebaseio.com/";
 const CACHE_KEY = "kyushu-cloud";
 let DB = null, TRIP_DATA = { ...CFG, days:[] };
@@ -102,16 +103,16 @@ const arr = v => Object.values(v || {}); // Firebase 會省略空陣列
 function normalize(db){
   db.days = arr(db.days).map(d=>({...d, before:arr(d.before), after:arr(d.after), plans:arr(d.plans).map(p=>({...p, timeline:arr(p.timeline)}))}));
   db.days.forEach(d=>[d.before,d.after,...d.plans.map(p=>p.timeline)].forEach(l=>l.forEach(e=>e.tags=arr(e.tags))));
-  db.hotels = arr(db.hotels); db.restaurants = arr(db.restaurants);
+  db.flights = arr(db.flights); db.trains.schedule = arr(db.trains.schedule); db.hotels = arr(db.hotels); db.restaurants = arr(db.restaurants);
   return db;
 }
 function apply(raw){
   DB = normalize(clean(raw));
   const q = DB.trains.seatRequest, areas = arr(DB.areas);
   TRIP_DATA = { ...CFG, info:{...DB.info, subtitle:(DB.info.subtitle||"").replace(/｜JR北九州5日券/,"")}, days:DB.days, areas,
-    flights: arr(DB.flights).map(f=>[f.date,f.who,f.flight,f.time]),
+    flights: arr(DB.flights).map(f=>[f.date,f.who,f.flight,f.time,f.id]),
     hotels: DB.hotels.map(h=>({id:h.id, date:h.stayDates, name:h.name, ja:h.addressJa, en:h.addressEn, tel:h.tel, detail:h.detail})),
-    trains: arr(DB.trains.schedule).map(t=>[t.date,t.section,t.schedule,t.ticket,t.backup,t.jrPass]),
+    trains: arr(DB.trains.schedule).map(t=>[t.date,t.section,t.schedule,t.ticket,t.backup,t.jrPass,"",t.id]),
     form: { ja:[q.title, ...arr(q.requestJa), q.period, q.people], rows:arr(q.rows).map(r=>[r[0],r[1],r[2],r[3]]), seat:"普通車指定席 6名",
       warn:"申込書寫 6 名，但 1/12 行程是 7 人：請確認第 7 位的車票或 Pass 與座位" },
     weather: { title:DB.weather.title, url:CFG.url, lines:DB.weather.detail.split("\n").slice(1) } };
@@ -213,19 +214,19 @@ const views = {
     h += `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
       <article class="card"><div class="time">${e.time||""}</div><h3>${e.title}</h3><p class="sub">${e.note||""}</p>
       ${e.tags.map(t=>`<span class="badge warn">⚠️ ${t}</span>`).join("")}
-      <div class="row">${e.map?link(mapUrl(e.map),"📍 地圖"):""}${e.driver?btn("driver",i,"🚕 給司機看"):""}${detailBtn(e)}${editing?btn("edit",e.id,"✏️ 修改")+btn("del",e.id,"🗑️ 刪除"):""}</div></article>`).join("")}</div>`;
+      <div class="row">${e.map?link(mapUrl(e.map),"📍 地圖"):""}${e.driver?btn("driver",e.id,"🚕 給司機看"):""}${detailBtn(e)}${editing?(i>0?btn("move",e.id+":-1","⬆️"):"")+(i<timeline().length-1?btn("move",e.id+":1","⬇️"):"")+btn("edit",e.id,"✏️ 修改")+btn("del",e.id,"🗑️ 刪除"):""}</div></article>`).join("")}</div>`;
     return h + (editing ? btn("edit","new","＋ 新增行程卡片") : "");
   },
   stay(){
-    return `<h2>航班（分批）</h2>`+TRIP_DATA.flights.map(f=>`<div class="card"><span class="badge">${f[0]} ${f[1]}</span><h3>✈️ ${f[2]}</h3><p>${f[3]}</p></div>`).join("")
-      +`<h2>住宿</h2>`+TRIP_DATA.hotels.map((h,i)=>`<div class="card"><span class="badge">${h.date}</span><h3>🏨 ${h.name}</h3><p lang="ja">${h.ja}</p><p class="sub" lang="en">${h.en}</p>${h.tel?`<p>📞 <a href="tel:${h.tel}">${h.tel}</a></p>`:""}<div class="row">${btn("copy",i+":ja","📋 複製日文")}${btn("copy",i+":en","📋 複製英文")}${link(mapUrl(h.ja),"📍 地圖")}${detailBtn(h)}${editing?btn("edit",h.id,"✏️ 修改"):""}</div></div>`).join("");
+    return `<h2>航班（分批）</h2>`+TRIP_DATA.flights.map(f=>`<div class="card"><span class="badge">${f[0]} ${f[1]}</span><h3>✈️ ${f[2]}</h3><p>${f[3]}</p>${editing?btn("edit",f[4],"✏️ 修改"):""}</div>`).join("")
+      +`<h2>住宿</h2>`+TRIP_DATA.hotels.map((h,i)=>`<div class="card"><span class="badge">${h.date}</span><h3>🏨 ${h.name}</h3><p lang="ja">${h.ja}</p><p class="sub" lang="en">${h.en}</p>${h.tel?`<p>📞 <a href="tel:${h.tel}">${h.tel}</a></p>`:""}<div class="row">${btn("copy",i+":ja","📋 複製日文")}${btn("copy",i+":en","📋 複製英文")}${link(mapUrl(h.ja),"📍 地圖")}${btn("driver",h.id,"🚕 給司機看")}${detailBtn(h)}${editing?btn("edit",h.id,"✏️ 修改"):""}</div></div>`).join("");
   },
   rail(){
     const f=TRIP_DATA.form;
     return `<h2>指定席券申込書</h2><div class="card green"><p lang="ja">${f.ja.join("<br>")}</p>
       <div style="overflow-x:auto"><table lang="ja"><tr><th>乗車日／区間</th><th>時刻／列車</th></tr>${f.rows.map(r=>`<tr><td>${r[0]}<br><b>${r[1]}</b></td><td>${r[2]}<br>${r[3]}</td></tr>`).join("")}</table></div>
       <p>${f.seat}</p><span class="badge warn">⚠️ ${f.warn}</span><div class="row">${btn("form","","🔍 放大給站務員看")}</div></div>
-      <h2>火車班次總表</h2>`+TRIP_DATA.trains.map(t=>`<div class="card"><span class="badge ${t[5]?"":"warn"}">${t[0]}｜${t[5]?"適用 JR Pass":"Pass 已到期，需另購票"}</span><h3>${t[1]}</h3><div class="time">${t[2]}</div><p>${t[3]}</p><p class="sub">${t[4]}</p>${t[6]?`<span class="badge warn">⚠️ ${t[6]}</span>`:""}</div>`).join("");
+      <h2>火車班次總表</h2>`+TRIP_DATA.trains.map(t=>`<div class="card"><span class="badge ${t[5]?"":"warn"}">${t[0]}｜${t[5]?"適用 JR Pass":"Pass 已到期，需另購票"}</span><h3>${t[1]}</h3><div class="time">${t[2]}</div><p>${t[3]}</p><p class="sub">${t[4]}</p>${editing?`<div class="row">${btn("edit",t[7],"✏️ 修改")}</div>`:""}</div>`).join("");
   },
   food(){
     const A=TRIP_DATA.areas, old=load("kyushu-foods",[]);
@@ -284,9 +285,19 @@ function weatherView(){
 }
 
 function modal(html){ $("#layer").innerHTML=`<div class="shade top"><div class="card panel" role="dialog" aria-modal="true">${html}${btn("close","","關閉")}</div></div>`; }
+const HOTEL_JA = {h1:"JR九州ホテル ブラッサム博多中央",h2:"別府温泉 悠彩の宿 望海",h3:"yah.homes 清川（民泊）",h4:"嬉野温泉 大正屋"};
 const WIKI = [["海地獄","別府地獄めぐり"],["望海","別府タワー"],["大正屋","嬉野温泉"],["懷舊區","門司港レトロ"],["柳川遊船","柳川市"],["太宰府天滿宮","太宰府天満宮"],["圖書館","武雄市図書館"],["武雄神社","武雄神社"],["樓門","武雄温泉"]];
-const listsOf = db => [...db.days.flatMap(d=>[d.before,...d.plans.map(p=>p.timeline),d.after]), db.hotels, db.restaurants];
-const findItem = id => listsOf(DB).flat().find(x=>x.id===id);
+const listsOf = db => [...db.days.flatMap(d=>[d.before,...d.plans.map(p=>p.timeline),d.after]), db.hotels, db.restaurants, db.flights, db.trains.schedule];
+const findItem = id => timeline().find(x=>x.id===id) || listsOf(DB).flat().find(x=>x.id===id);
+// 編輯某天時，把共同卡片複製進各方案，之後 A、B 完全獨立
+function planList(db,day,plan){
+  const d=db.days[day];
+  if(d.before.length||d.after.length){
+    d.plans.forEach(p=>p.timeline=[...d.before,...p.timeline,...d.after].map(x=>({...x,tags:[...x.tags]})));
+    d.before=[]; d.after=[];
+  }
+  return d.plans[plan].timeline;
+}
 async function showIntro(id){
   const o=findItem(id); if(!o) return;
   const name=o.title||o.name;
@@ -307,7 +318,10 @@ function editForm(id){
   if(!online) return toast("目前離線，無法編輯");
   const o=findItem(id)||{}, isFood=id==="newfood"||DB.restaurants.some(x=>x.id===id), isHotel=DB.hotels.some(x=>x.id===id);
   let h;
-  if(isFood) h=field("name","名稱（必填）",o.name)+`<label>地區<select class="in" id="area">${TRIP_DATA.areas.slice(1).map(a=>`<option ${a===o.area?"selected":""}>${a}</option>`).join("")}</select></label>`
+  const fl=DB.flights.find(x=>x.id===id), tr=DB.trains.schedule.find(x=>x.id===id);
+  if(fl) h=field("date","日期",fl.date)+field("who","班次對象",fl.who)+field("flight","航班",fl.flight)+field("ftime","時間",fl.time);
+  else if(tr) h=field("date","日期",tr.date)+field("section","區間",tr.section)+field("schedule","時間",tr.schedule)+field("ticket","列車",tr.ticket)+field("backup","備用班次",tr.backup,3)+'<p class="sub">指定席申込書不會跟著更新，改車次請另外告知窗口。</p>';
+  else if(isFood) h=field("name","名稱（必填）",o.name)+`<label>地區<select class="in" id="area">${TRIP_DATA.areas.slice(1).map(a=>`<option ${a===o.area?"selected":""}>${a}</option>`).join("")}</select></label>`
     +field("recommend","推薦食物與價格",o.recommend)+field("hours","營業時間",o.hours)+field("payment","付款限制／標籤",o.payment)+field("map","地點（地圖搜尋字）",o.map)+field("detail","詳細介紹",o.detail,8);
   else if(isHotel) h=`<p>${o.name}</p>`+field("detail","詳細介紹",o.detail,12);
   else h=field("time","時間",o.time)+field("title","標題（必填）",o.title)+field("note","備註",o.note,2)+field("tags","提醒標籤（一行一個）",(o.tags||[]).join("\n"),2)+field("map","地圖搜尋字",o.map)
@@ -323,17 +337,26 @@ async function commit(change){
   } catch { toast("儲存失敗，請再試一次"); return false; }
 }
 async function saveItem(id){
-  const isFood=!!$("#area"), isHotel=!isFood&&!$("#title");
-  if((isFood&&!val("name"))||(!isFood&&!isHotel&&!val("title"))) return toast("請填寫必填欄位");
+  const day=state.day, plan=state.plan;
+  const pick=ks=>Object.fromEntries(ks.map(k=>[k,val(k)]));
+  const isFood=!!$("#area"), isFlight=!!$("#flight"), isTrain=!!$("#section");
+  const isHotel=DB.hotels.some(x=>x.id===id), isCard=!isFood&&!isFlight&&!isTrain&&!isHotel;
+  if((isFood&&!val("name"))||(isCard&&!val("title"))) return toast("請填寫必填欄位");
   let data;
   if(isHotel) data={detail:val("detail")};
-  else if(isFood) data=Object.fromEntries(["name","area","recommend","hours","payment","map","detail"].map(k=>[k,val(k)]));
+  else if(isFood) data=pick(["name","area","recommend","hours","payment","map","detail"]);
+  else if(isFlight) data={...pick(["date","who","flight"]),time:val("ftime")};
+  else if(isTrain) data=pick(["date","section","schedule","ticket","backup"]);
   else data={time:val("time"),title:val("title"),note:val("note"),tags:val("tags").split("\n").filter(Boolean),map:val("map"),detail:val("detail"),
     driver:val("dname")||val("daddr")?{name:val("dname"),address:val("daddr")}:null};
-  const after=val("after"), day=state.day, plan=state.plan, newId="x"+Date.now();
+  const val_after=val("after"), newId="x"+Date.now();
   const ok=await commit(db=>{
     if(id==="newfood") return db.restaurants.unshift({id:newId,...data});
-    if(id==="new"){ const d=db.days[day]; for(const l of [d.before,d.plans[plan].timeline,d.after]){ const i=l.findIndex(x=>x.id===after); if(i>=0) return l.splice(i+1,0,{id:newId,...data}); } return d.plans[plan].timeline.push({id:newId,...data}); }
+    if(isCard){
+      const l=planList(db,day,plan);
+      if(id==="new") return l.splice(l.findIndex(x=>x.id===val_after)+1||l.length,0,{id:newId,...data});
+      const x=l.find(y=>y.id===id); if(x) Object.assign(x,data); return;
+    }
     for(const l of listsOf(db)){ const x=l.find(y=>y.id===id); if(x) return Object.assign(x,data); }
   });
   if(ok) close();
@@ -397,9 +420,27 @@ const actions = {
   city(v){ state.city=+v; render(); fetchWx(+v); },
   additem(){ const text=$("#newtodo").value.trim(); if(!text) return; save("kyushu-pack",[...load("kyushu-pack",[]),{id:"p"+Date.now(),list:state.list,text}]); render(); },
   delitem(id){ for(const k of ["kyushu-pack","kyushu-extra"]) save(k,load(k,[]).filter(x=>x.id!==id)); render(); },
+  async sync(){
+    toast("同步中…");
+    try {
+      const ctl=new AbortController(); setTimeout(()=>ctl.abort(),8000);
+      const r=await fetch(DB_URL+"trip.json",{cache:"no-store",signal:ctl.signal});
+      const v=r.ok?await r.json():null; if(!v) throw 0;
+      try { localStorage.setItem(CACHE_KEY,JSON.stringify(v)); } catch {}
+      apply(v); refresh(); connect(null); toast("已更新至最新行程");
+    } catch { toast("同步失敗，目前顯示上次的行程"); }
+  },
   edit: editForm,
   saveitem: saveItem,
-  async del(id){ if(confirm("確定刪除？全家的手機都會同步刪除")) await commit(db=>{ for(const l of listsOf(db)){ const i=l.findIndex(x=>x.id===id); if(i>=0) return l.splice(i,1); } }); },
+  async del(id){
+    if(!confirm("確定刪除？全家的手機都會同步刪除")) return;
+    const day=state.day, plan=state.plan, food=DB.restaurants.some(x=>x.id===id);
+    await commit(db=>{ const l=food?db.restaurants:planList(db,day,plan), i=l.findIndex(x=>x.id===id); if(i>=0) l.splice(i,1); });
+  },
+  async move(v){
+    const [id,step]=v.split(":"), day=state.day, plan=state.plan;
+    await commit(db=>{ const l=planList(db,day,plan), i=l.findIndex(x=>x.id===id), j=i+Number(step); if(i>=0&&j>=0&&j<l.length) [l[i],l[j]]=[l[j],l[i]]; });
+  },
   async upload(){ const old=load("kyushu-foods",[]), A=TRIP_DATA.areas;
     if(await commit(db=>old.forEach(({id,f})=>{ if(!db.restaurants.some(r=>r.id===id)) db.restaurants.unshift({id,area:A[f[0]],name:f[1],recommend:f[2],payment:f[4],detail:f[6]||""}); }))) { save("kyushu-foods",[]); render(); } },
   export(){ modal(`<h2>備份 JSON</h2><textarea class="in" id="out" rows="8" readonly>${JSON.stringify(DB).replace(/&/g,"&amp;")}</textarea>${btn("copyout","","📋 複製")}`); },
@@ -414,8 +455,9 @@ const actions = {
   tools(){
     $("#layer").innerHTML=`<div class="shade"><div class="drawer"><h2>🧰 工具箱</h2>${TRIP_DATA.tools.map(t=>link(t.url,t.label)).join("")}${btn("close","","關閉")}</div></div>`;
   },
-  driver(v){
-    const [name,address]=TRIP_DATA.places[timeline()[v].ja], j={name,address};
+  driver(id){
+    const h=DB.hotels.find(x=>x.id===id);
+    const j=h?{name:HOTEL_JA[id]||h.name,address:h.addressJa}:findItem(id)?.driver; if(!j) return;
     $("#layer").innerHTML=`<div class="overlay" role="dialog" aria-modal="true" lang="ja"><p>こちらまでお願いします</p><div class="big">${j.name}</div><div class="big">${j.address}</div>${btn("close","","✕ 閉じる（關閉）")}</div>`;
   }
 };
@@ -430,7 +472,7 @@ document.addEventListener("change", e => {
 
 function renderHeader(){
   $("#header").innerHTML=`<div><h1>${TRIP_DATA.info.title}</h1><p class="sub">${TRIP_DATA.info.subtitle}</p></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-act="palette" aria-label="主題">🎨</button><button data-act="share" aria-label="分享">🔗</button><button data-act="tools" aria-label="工具箱">🧰</button><button data-act="lock" aria-label="編輯開關" aria-pressed="${editing}" class="${editing?"on":""}">✏️</button></div>`;
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-act="palette" aria-label="主題">🎨</button><button data-act="sync" aria-label="同步" style="flex-direction:column;gap:0">🔄<small style="font-size:10px">同步</small></button><button data-act="tools" aria-label="工具箱">🧰</button><button data-act="lock" aria-label="編輯開關" aria-pressed="${editing}" class="${editing?"on":""}">✏️</button></div>`;
 }
 renderHeader();
 start();
