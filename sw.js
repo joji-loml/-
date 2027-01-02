@@ -2,6 +2,7 @@
 const CACHE = "kyushu-2027-v8";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.jpg", "./data.json"];
 const CATS = [1,2,3,4,5].map(n => `./tab${n}.png`); // 導覽列貓咪
+CATS.push("./coupon_daimaru.jpg","./coupon_sugi.jpg","./coupon_kokumin.jpg","./coupon_alpen.jpg");
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE)
