@@ -463,7 +463,7 @@ const actions = {
   palette: themePanel,
   theme(v){ theme.id=v; applyTheme(); saveTheme(); themePanel(); },
     tools(){
-    $("#layer").innerHTML=`<div class="shade"><div class="drawer"><h2>🧰 工具箱</h2>${TRIP_DATA.tools.map(t=>link(t.url,t.label)).join("")}<h2>🎟️ 九州購物免稅優惠券</h2><p class="sub">退稅新制：先付含稅價，離境時辦退稅</p>${COUPONS.map((c,i)=>(c.url?link(c.url,c.name):btn("coupon",i,c.name))+(c.note?`<small class="sub">${c.note}</small>`:"")).join("")}${btn("close","","關閉")}</div></div>`;
+    $("#layer").innerHTML=`<div class="shade"><div class="drawer"><h2>🧰 工具箱</h2>${TRIP_DATA.tools.map(t=>t.pair?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${t.pair.map(p=>link(p.url,p.label)).join("")}</div>`:link(t.url,t.label)).join("")}<h2>🎟️ 九州購物免稅優惠券</h2><p class="sub">退稅新制：先付含稅價，離境時辦退稅</p>${COUPONS.map((c,i)=>(c.url?link(c.url,c.name):btn("coupon",i,c.name))+(c.note?`<small class="sub">${c.note}</small>`:"")).join("")}${btn("close","","關閉")}</div></div>`;
   },
   coupon(i){
     const c=COUPONS[i];
