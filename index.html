@@ -406,6 +406,13 @@ function render(){
 }
 function close(){ $("#layer").innerHTML=""; }
 
+const COUPONS = [
+  {name:"唐吉訶德（退稅10%＋最高7%折扣）", url:"https://japanportal.donki-global.com/coupon/", note:"別府望海對面有分店，需連網出示動態畫面"},
+  {name:"大丸福岡天神店（退稅＋5% OFF＋美食券）", img:"./coupon_daimaru.jpg", note:"天神站旁，滿¥3,000可用"},
+  {name:"SUGI 杉藥局（退稅10%＋最高8%折扣）", img:"./coupon_sugi.jpg"},
+  {name:"KoKuMiN 國民藥妝（退稅＋5~8%折扣）", img:"./coupon_kokumin.jpg"},
+  {name:"Alpen FUKUOKA（退稅＋5%折扣）", img:"./coupon_alpen.jpg", note:"博多運河城旁旗艦店適用"}
+];
 const actions = {
   tab(v){ state.tab=v; render(); document.querySelector("nav .on .cat")?.classList.add("pop"); scrollTo(0,0); },
   day(v){ const x=$(".scroll").scrollLeft; state.day=+v; state.plan=0; render(); $(".scroll").scrollLeft=x; },
