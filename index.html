@@ -76,6 +76,8 @@ nav .on .cat{transform:scale(1.18)}
 @keyframes pop{0%{transform:scale(1)}55%{transform:scale(1.3)}100%{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){.cat,.cat.pop{animation:none;transition:none}}
 .drawer{max-height:85vh;overflow:auto}
+.coupon{position:fixed;inset:0;z-index:25;background:#fff;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 0 calc(12px + env(safe-area-inset-bottom));text-align:center;touch-action:pan-x pan-y pinch-zoom}
+.coupon img{display:block;width:100%;height:auto;margin-top:10px}
 </style>
 </head>
 <body>
@@ -213,7 +215,7 @@ const views = {
     if (d.plans.length > 1) h += `<div class="row">${d.plans.map((p,i)=>btn("plan",i,p.label,i===state.plan)).join("")}</div>`;
     h += `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
       <article class="card"><div class="time">${e.time||""}</div><h3>${e.title}</h3><p class="sub">${e.note||""}</p>
-      ${e.tags.map(t=>t.startsWith("📱")?`<span class="badge" style="background:#E3F2FD;color:#0D3B66">${t}</span>`:`<span class="badge warn">⚠️ ${t}</span>`).join("")}
+      ${e.tags.map(t=>t.startsWith("📱")||t.startsWith("🎟️")?`<span class="badge" style="background:#E3F2FD;color:#0D3B66">${t}</span>`:`<span class="badge warn">⚠️ ${t}</span>`).join("")}
       <div class="row">${e.map?link(mapUrl(e.map),"📍 地圖"):""}${e.driver?btn("driver",e.id,"🚕 給司機看"):""}${detailBtn(e)}${editing?(i>0?btn("move",e.id+":-1","⬆️"):"")+(i<timeline().length-1?btn("move",e.id+":1","⬇️"):"")+btn("edit",e.id,"✏️ 修改")+btn("del",e.id,"🗑️ 刪除"):""}</div></article>`).join("")}</div>`;
     return h + (editing ? btn("edit","new","＋ 新增行程卡片") : "");
   },
