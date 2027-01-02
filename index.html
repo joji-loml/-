@@ -213,7 +213,7 @@ const views = {
     if (d.plans.length > 1) h += `<div class="row">${d.plans.map((p,i)=>btn("plan",i,p.label,i===state.plan)).join("")}</div>`;
     h += `<div class="line" style="margin-top:14px">${timeline().map((e,i)=>`
       <article class="card"><div class="time">${e.time||""}</div><h3>${e.title}</h3><p class="sub">${e.note||""}</p>
-      ${e.tags.map(t=>`<span class="badge warn">⚠️ ${t}</span>`).join("")}
+      ${e.tags.map(t=>t.startsWith("📱")?`<span class="badge" style="background:#E3F2FD;color:#0D3B66">${t}</span>`:`<span class="badge warn">⚠️ ${t}</span>`).join("")}
       <div class="row">${e.map?link(mapUrl(e.map),"📍 地圖"):""}${e.driver?btn("driver",e.id,"🚕 給司機看"):""}${detailBtn(e)}${editing?(i>0?btn("move",e.id+":-1","⬆️"):"")+(i<timeline().length-1?btn("move",e.id+":1","⬇️"):"")+btn("edit",e.id,"✏️ 修改")+btn("del",e.id,"🗑️ 刪除"):""}</div></article>`).join("")}</div>`;
     return h + (editing ? btn("edit","new","＋ 新增行程卡片") : "");
   },
